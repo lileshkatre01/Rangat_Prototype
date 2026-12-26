@@ -1,14 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Command as CommandIcon,
   Flame,
   MapPin,
   Monitor,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { AddTab } from './components/AddTab';
 import { BottomNav } from './components/BottomNav';
 import { CATEGORY_META } from './components/CategoryMeta';
@@ -94,6 +113,7 @@ export function App() {
     festivalId?: string;
   }>({ open: false });
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const [searchText, setSearchText] = useState('');
   const [timeLens, setTimeLens] = useState<TimeLens | 'all'>('all');
@@ -148,7 +168,17 @@ export function App() {
     zoom?: number;
     nonce: number;
   } | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const communitySpots = useMemo(
     () => communityBroadcasts.map(broadcastToDiscoveryItem),
@@ -222,12 +252,6 @@ export function App() {
     selectedId,
     combinedCustomSpots,
   ]);
-
-  useEffect(() => {
-    if (!toastMessage) return;
-    const timer = window.setTimeout(() => setToastMessage(null), 3200);
-    return () => window.clearTimeout(timer);
-  }, [toastMessage]);
 
   const selectedResult = useMemo(
     () => results.find((entry) => entry.item.id === selectedId) ?? null,
@@ -340,13 +364,13 @@ export function App() {
 
   const handleCheckInSpot = (id: string) => {
     if (checkedInIds.includes(id)) {
-      setToastMessage('Already checked in here — stamp updated in Passport.');
+      toast.info('Already checked in here — stamp updated in Passport.');
       return;
     }
     const next = [...checkedInIds, id];
     setCheckedInIds(next);
     persistCheckedInIds(next);
-    setToastMessage('Checked in! Passport updated (1h friend delay active).');
+    toast.success('Checked in! Passport updated (1h friend delay active).');
   };
 
   const handleToggleCheer = (momentId: string) => {
@@ -381,7 +405,7 @@ export function App() {
       return next;
     });
     setActiveTab('feed');
-    setToastMessage('Moment shared to the 24h Nagpur feed!');
+    toast.success('Moment shared to the 24h Nagpur feed!');
   };
 
   const handlePublishSpot = (spot: DiscoveryItem) => {
@@ -403,7 +427,7 @@ export function App() {
       zoom: 14.3,
       nonce: Date.now(),
     });
-    setToastMessage(`"${spot.title}" is now live on the Nagpur map!`);
+    toast.success(`"${spot.title}" is now live on the Nagpur map!`);
   };
 
   const handleCreatePlan = (plan: PlanItem) => {
@@ -412,7 +436,7 @@ export function App() {
       persistPlans(next);
       return next;
     });
-    setToastMessage('Plan created — ready to share on WhatsApp!');
+    toast.success('Plan created — ready to share on WhatsApp!');
   };
 
   const handleUpdateMyReply = (
@@ -477,7 +501,7 @@ export function App() {
       },
       ...prev,
     ]);
-    setToastMessage('Hidden from feed & logged for moderator review.');
+    toast.warning('Hidden from feed & logged for moderator review.');
   };
 
   const handleResolveModerationCase = (
@@ -531,11 +555,11 @@ export function App() {
         ? `${broadcast.notifyRadiusM / 1000} km`
         : `${broadcast.notifyRadiusM} m`;
     if (dist <= broadcast.notifyRadiusM) {
-      setToastMessage(
+      toast.success(
         `Notification triggered! "${broadcast.title}" is within ${radiusLabel} of ${activeAnchor.label}.`,
       );
     } else {
-      setToastMessage(
+      toast.info(
         `Mahaprasad card posted — alerting users within ${radiusLabel} of ${broadcast.areaName}.`,
       );
     }
@@ -550,8 +574,56 @@ export function App() {
     setSavedIds(['ngp-futala-chaupati', 'ngp-shobha-yatra']);
     setCheckedInIds(['ngp-kp-tarri-poha', 'ngp-vnit-open-mic']);
     setCheeredIds(['mom-futala-sunset']);
-    setToastMessage('Preview data reset.');
+    toast.info('Preview data reset.');
   };
+
+  const commandPalette = (
+    <CommandDialog
+      open={commandOpen}
+      onOpenChange={setCommandOpen}
+      title="Search Nagpur"
+      description="Jump to any spot, Mahaprasad Bhandara, or Festival route"
+    >
+      <CommandInput placeholder="Search Futala, Mahaprasad, Shobha Yatra, VNIT…" />
+      <CommandList>
+        <CommandEmpty>No Nagpur places found.</CommandEmpty>
+        <CommandGroup heading="Community & Mahaprasad">
+          {communityBroadcasts.map((b) => (
+            <CommandItem
+              key={b.id}
+              onSelect={() => {
+                setCommandOpen(false);
+                handleJumpToPlaceById(b.spotId);
+              }}
+            >
+              <MapPin className="h-4 w-4 text-[#D9561F]" />
+              <span>{b.title}</span>
+              <span className="ml-auto text-[11px] text-muted-foreground">
+                {b.areaName}
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Nagpur Places & Events">
+          {NAGPUR_SAMPLE_ITEMS.map((item) => (
+            <CommandItem
+              key={item.id}
+              onSelect={() => {
+                setCommandOpen(false);
+                handleJumpToPlaceById(item.id);
+              }}
+            >
+              <MapPin className="h-4 w-4 text-primary" />
+              <span>{item.title}</span>
+              <span className="ml-auto text-[11px] text-muted-foreground">
+                {item.areaName}
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>
+    </CommandDialog>
+  );
 
   // =========================================================
   // DESKTOP FULL-BLEED INTERACTIVE WEB APP
@@ -560,18 +632,20 @@ export function App() {
     const showExploreMap = activeTab === 'map' && !festivalGuide.open;
 
     return (
-      <div className="relative h-screen w-screen overflow-hidden bg-slate-100">
+      <div className="relative h-screen w-screen overflow-hidden bg-muted">
+        {commandPalette}
+
         {/* Top Floating App Bar */}
-        <header className="pointer-events-none absolute inset-x-4 top-3 z-30 flex items-center justify-between gap-3">
+        <header className="pointer-events-none absolute inset-x-4 top-3 z-30 flex items-center justify-between gap-2">
           {/* Left Brand Pill */}
-          <div className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pl-3.5 pr-4 shadow-md ring-1 ring-black/6 backdrop-blur-md">
+          <div className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-card/95 py-1.5 pl-3.5 pr-4 shadow-md ring-1 ring-border backdrop-blur-md">
             <img
               src="./rangat-logo.png"
               alt="Rangat"
               className="h-7 w-auto shrink-0 object-contain"
             />
-            <span className="h-4 w-px bg-slate-200" />
-            <span className="text-xs font-semibold text-slate-500">
+            <Separator orientation="vertical" className="h-4" />
+            <span className="text-xs font-semibold text-muted-foreground">
               Nagpur · Sample Data
             </span>
           </div>
@@ -579,7 +653,7 @@ export function App() {
           {/* Center Navigation Pill */}
           <nav
             aria-label="Primary navigation"
-            className="pointer-events-auto flex items-center gap-1 rounded-full bg-white/95 p-1 shadow-md ring-1 ring-black/6 backdrop-blur-md"
+            className="pointer-events-auto flex items-center gap-1 rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md"
           >
             {(
               [
@@ -593,43 +667,43 @@ export function App() {
             ).map((item) => {
               const isActive = !festivalGuide.open && activeTab === item.id;
               return (
-                <button
+                <Button
                   key={item.id}
                   type="button"
+                  size="sm"
+                  variant={isActive ? 'default' : 'ghost'}
                   onClick={() => {
                     setFestivalGuide({ open: false });
                     setActiveTab(item.id);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                    isActive
-                      ? 'bg-[#2E2A5B] text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-[#18172B]'
-                  }`}
+                  className="rounded-full px-3.5 text-xs font-bold"
                 >
                   <span>{item.label}</span>
                   {item.id === 'community' && communityAlertsInRadius > 0 && (
-                    <span
-                      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
+                    <Badge
+                      className={`h-4 min-w-4 px-1 text-[10px] font-extrabold ${
                         isActive
                           ? 'bg-[#D9561F] text-white'
                           : 'bg-[#D9561F]/15 text-[#B24112]'
                       }`}
                     >
                       {communityAlertsInRadius}
-                    </span>
+                    </Badge>
                   )}
-                </button>
+                </Button>
               );
             })}
 
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant={festivalGuide.open ? 'default' : 'secondary'}
               onClick={() =>
                 setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
               }
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`rounded-full px-3.5 text-xs font-bold ${
                 festivalGuide.open
-                  ? 'bg-[#D9561F] text-white shadow-xs'
+                  ? 'bg-[#D9561F] text-white hover:bg-[#c24a18]'
                   : 'bg-[#D9561F]/10 text-[#B24112] hover:bg-[#D9561F]/18'
               }`}
             >
@@ -639,31 +713,60 @@ export function App() {
               </span>
               <Flame className="h-3.5 w-3.5" />
               <span>Festival Live</span>
-            </button>
+            </Button>
           </nav>
 
           {/* Right Utility Pill */}
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-white/95 p-1 shadow-md ring-1 ring-black/6 backdrop-blur-md">
-            <button
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setCommandOpen(true)}
+                    className="rounded-full px-2.5 text-xs font-semibold text-muted-foreground"
+                  />
+                }
+              >
+                <CommandIcon className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">Ctrl+K</span>
+              </TooltipTrigger>
+              <TooltipContent>Quick Search Nagpur (Ctrl+K)</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setReportTargetMoment(moments[0] ?? null);
+                      setModerationModalOpen(true);
+                    }}
+                    className="rounded-full px-2.5 text-xs font-semibold text-muted-foreground"
+                  />
+                }
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0F7A6C]" />
+                <span className="hidden xl:inline">Safety</span>
+              </TooltipTrigger>
+              <TooltipContent>Moderation &amp; IT Rules Queue</TooltipContent>
+            </Tooltip>
+
+            <Button
               type="button"
-              onClick={() => {
-                setReportTargetMoment(moments[0] ?? null);
-                setModerationModalOpen(true);
-              }}
-              title="Safety & Moderation Inspector"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-[#18172B]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#0F7A6C]" />
-              <span className="hidden xl:inline">Safety</span>
-            </button>
-            <button
-              type="button"
+              size="sm"
+              variant="secondary"
               onClick={() => setMobilePreview(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#18172B] hover:bg-slate-200"
+              className="rounded-full px-3 text-xs font-bold"
             >
               <Smartphone className="h-3.5 w-3.5" />
               <span>Mobile View</span>
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -697,7 +800,7 @@ export function App() {
         {showExploreMap && (
           <>
             {sidebarOpen ? (
-              <aside className="absolute bottom-4 left-4 top-[72px] z-20 flex w-[395px] flex-col overflow-hidden rounded-3xl bg-white/97 shadow-2xl ring-1 ring-black/8 backdrop-blur-md">
+              <aside className="absolute bottom-4 left-4 top-[72px] z-20 flex w-[395px] flex-col overflow-hidden rounded-3xl bg-card/97 shadow-2xl ring-1 ring-border backdrop-blur-md">
                 {selectedResult ? (
                   <PlaceDetailSheet
                     layout="panel"
@@ -741,102 +844,111 @@ export function App() {
                       }
                     />
 
-                    <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2 text-xs">
-                      <span className="font-bold text-[#18172B]">
+                    <div className="flex items-center justify-between border-b border-border px-4 py-2 text-xs">
+                      <span className="font-bold text-foreground">
                         {results.length}{' '}
                         {results.length === 1 ? 'spot' : 'spots'} around{' '}
                         {activeAnchor.label}
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        size="xs"
+                        variant="ghost"
                         onClick={() => setSidebarOpen(false)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#18172B]"
+                        className="text-xs font-semibold text-muted-foreground"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
                         <span>Hide</span>
-                      </button>
+                      </Button>
                     </div>
 
-                    <div className="flex-1 divide-y divide-slate-100 overflow-y-auto">
-                      {results.length === 0 ? (
-                        <div className="px-6 py-10 text-center text-xs text-slate-500">
-                          No spots match these filters. Try widening the radius
-                          or clearing a category.
-                        </div>
-                      ) : (
-                        results.map(({ item, distanceMeters }) => {
-                          const meta = CATEGORY_META[item.category];
-                          const { Icon } = meta;
-                          const isHovered = hoveredId === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => handleSelectItem(item.id)}
-                              onMouseEnter={() => setHoveredId(item.id)}
-                              onMouseLeave={() => setHoveredId(null)}
-                              className={`flex w-full items-center gap-3 p-3.5 text-left transition ${
-                                isHovered ? 'bg-slate-50' : 'hover:bg-slate-50/80'
-                              }`}
-                            >
-                              <SmartImage
-                                src={item.imageUrl}
-                                fallbackSrc={item.fallbackImageUrl}
-                                alt={item.title}
-                                className="h-16 w-20 shrink-0 rounded-2xl"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center justify-between gap-1.5">
-                                  <span
-                                    className={`inline-flex items-center gap-1 text-[11px] font-bold ${meta.textClass}`}
-                                  >
-                                    <Icon className="h-3 w-3" />
-                                    {meta.label}
-                                  </span>
-                                  <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#0B6156]">
-                                    <Clock className="h-2.5 w-2.5" />
-                                    {formatFreshness(item.freshnessMinutesAgo)}
-                                  </span>
+                    <ScrollArea className="flex-1">
+                      <div className="divide-y divide-border">
+                        {results.length === 0 ? (
+                          <div className="px-6 py-10 text-center text-xs text-muted-foreground">
+                            No spots match these filters. Try widening the
+                            radius or clearing a category.
+                          </div>
+                        ) : (
+                          results.map(({ item, distanceMeters }) => {
+                            const meta = CATEGORY_META[item.category];
+                            const { Icon } = meta;
+                            const isHovered = hoveredId === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => handleSelectItem(item.id)}
+                                onMouseEnter={() => setHoveredId(item.id)}
+                                onMouseLeave={() => setHoveredId(null)}
+                                className={`flex w-full items-center gap-3 p-3.5 text-left transition ${
+                                  isHovered
+                                    ? 'bg-muted/60'
+                                    : 'hover:bg-muted/40'
+                                }`}
+                              >
+                                <SmartImage
+                                  src={item.imageUrl}
+                                  fallbackSrc={item.fallbackImageUrl}
+                                  alt={item.title}
+                                  className="h-16 w-20 shrink-0 rounded-2xl"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <span
+                                      className={`inline-flex items-center gap-1 text-[11px] font-bold ${meta.textClass}`}
+                                    >
+                                      <Icon className="h-3 w-3" />
+                                      {meta.label}
+                                    </span>
+                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#0B6156]">
+                                      <Clock className="h-2.5 w-2.5" />
+                                      {formatFreshness(
+                                        item.freshnessMinutesAgo,
+                                      )}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 truncate text-xs font-extrabold text-foreground">
+                                    {item.title}
+                                  </p>
+                                  <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                                    <MapPin className="h-3 w-3 shrink-0 text-[#D9561F]" />
+                                    {item.areaName} ·{' '}
+                                    {formatDistance(distanceMeters)}
+                                  </p>
+                                  <p className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
+                                    {item.crowd} ·{' '}
+                                    {item.priceInr && item.priceInr > 0
+                                      ? `~₹${item.priceInr}`
+                                      : 'Free'}
+                                  </p>
                                 </div>
-                                <p className="mt-0.5 truncate text-xs font-extrabold text-[#18172B]">
-                                  {item.title}
-                                </p>
-                                <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500">
-                                  <MapPin className="h-3 w-3 shrink-0 text-[#D9561F]" />
-                                  {item.areaName} ·{' '}
-                                  {formatDistance(distanceMeters)}
-                                </p>
-                                <p className="mt-0.5 text-[10px] font-semibold text-slate-400">
-                                  {item.crowd} ·{' '}
-                                  {item.priceInr && item.priceInr > 0
-                                    ? `~₹${item.priceInr}`
-                                    : 'Free'}
-                                </p>
-                              </div>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </ScrollArea>
                   </>
                 )}
               </aside>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={() => setSidebarOpen(true)}
-                className="absolute left-4 top-[72px] z-20 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#18172B] shadow-lg ring-1 ring-black/8 hover:bg-slate-50"
+                className="absolute left-4 top-[72px] z-20 rounded-full bg-card px-4 py-2 text-xs font-bold shadow-lg ring-1 ring-border"
               >
                 <span>Show Nagpur spots ({results.length})</span>
                 <ChevronRight className="h-4 w-4" />
-              </button>
+              </Button>
             )}
           </>
         )}
 
         {/* Non-Map Full Views on Desktop */}
         {!showExploreMap && (
-          <div className="absolute inset-0 z-20 flex flex-col bg-slate-50 pt-[64px]">
+          <div className="absolute inset-0 z-20 flex flex-col bg-muted/40 pt-[64px]">
             {festivalGuide.open ? (
               <FestivalGuideView
                 initialFestivalId={festivalGuide.festivalId}
@@ -907,21 +1019,14 @@ export function App() {
           </div>
         )}
 
-        {toastMessage && (
-          <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#18172B] px-5 py-2.5 text-xs font-semibold text-white shadow-2xl">
-            {toastMessage}
-          </div>
-        )}
-
-        {moderationModalOpen && (
-          <ModerationModal
-            targetMoment={reportTargetMoment}
-            cases={moderationCases}
-            onClose={() => setModerationModalOpen(false)}
-            onSubmitReport={handleSubmitReport}
-            onResolveCase={handleResolveModerationCase}
-          />
-        )}
+        <ModerationModal
+          open={moderationModalOpen}
+          targetMoment={reportTargetMoment}
+          cases={moderationCases}
+          onClose={() => setModerationModalOpen(false)}
+          onSubmitReport={handleSubmitReport}
+          onResolveCase={handleResolveModerationCase}
+        />
       </div>
     );
   }
@@ -930,19 +1035,21 @@ export function App() {
   // MOBILE NATIVE VIEW (OR TOGGLED MOBILE PREVIEW ON DESKTOP)
   // =========================================================
   return (
-    <div className="flex h-full w-full items-center justify-center bg-slate-100 md:p-4">
+    <div className="flex h-full w-full items-center justify-center bg-muted md:p-4">
+      {commandPalette}
+
       {isDesktop && (
-        <button
+        <Button
           type="button"
           onClick={() => setMobilePreview(false)}
-          className="fixed right-5 top-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#2E2A5B] px-4 py-2 text-xs font-bold text-white shadow-xl hover:bg-[#232049]"
+          className="fixed right-5 top-5 z-50 rounded-full px-4 py-2 text-xs font-bold shadow-xl"
         >
           <Monitor className="h-3.5 w-3.5" />
           <span>Back to Full Map</span>
-        </button>
+        </Button>
       )}
 
-      <main className="relative flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl md:h-[820px] md:max-h-[94vh] md:max-w-[420px] md:rounded-[34px] md:ring-8 md:ring-slate-900/10">
+      <main className="relative flex h-full w-full flex-col overflow-hidden bg-card shadow-2xl md:h-[820px] md:max-h-[94vh] md:max-w-[420px] md:rounded-[34px] md:ring-8 md:ring-slate-900/10">
         {festivalGuide.open ? (
           <FestivalGuideView
             initialFestivalId={festivalGuide.festivalId}
@@ -1097,21 +1204,14 @@ export function App() {
           </>
         )}
 
-        {toastMessage && (
-          <div className="pointer-events-none absolute inset-x-4 bottom-20 z-50 rounded-full bg-[#18172B] px-4 py-2.5 text-center text-xs font-semibold text-white shadow-xl">
-            {toastMessage}
-          </div>
-        )}
-
-        {moderationModalOpen && (
-          <ModerationModal
-            targetMoment={reportTargetMoment}
-            cases={moderationCases}
-            onClose={() => setModerationModalOpen(false)}
-            onSubmitReport={handleSubmitReport}
-            onResolveCase={handleResolveModerationCase}
-          />
-        )}
+        <ModerationModal
+          open={moderationModalOpen}
+          targetMoment={reportTargetMoment}
+          cases={moderationCases}
+          onClose={() => setModerationModalOpen(false)}
+          onSubmitReport={handleSubmitReport}
+          onResolveCase={handleResolveModerationCase}
+        />
 
         <BottomNav
           activeTab={activeTab}

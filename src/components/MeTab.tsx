@@ -12,6 +12,13 @@ import {
   ShieldCheck,
   Target,
 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
 import { NAGPUR_PASSPORT_STAMPS } from '../data/nagpurSeed';
 import type { DiscoveryItem, MomentItem } from '../types/rangat';
 import { formatFreshness } from '../utils/geo';
@@ -60,330 +67,362 @@ export function MeTab({
   }).length;
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto bg-slate-50/70 p-3.5 sm:p-5">
+    <div className="flex flex-1 flex-col overflow-y-auto bg-muted/40 p-3.5 sm:p-5">
       <div className="mx-auto w-full max-w-2xl space-y-4">
         {/* Passport Header */}
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#2E2A5B] via-[#282452] to-[#1D1B38] p-5 text-white shadow-md">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#D9561F] text-base font-extrabold text-white">
-                AK
-              </span>
-              <div>
-                <h1 className="text-lg font-extrabold">Aarav Kulkarni</h1>
-                <p className="text-xs text-white/75">
-                  Nagpur Passport · 18+ Member
-                </p>
+        <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-[#2E2A5B] via-[#282452] to-[#1D1B38] py-0 text-white shadow-md">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3.5">
+                <Avatar className="size-12 rounded-2xl">
+                  <AvatarFallback className="rounded-2xl bg-[#D9561F] text-base font-extrabold text-white">
+                    AK
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h1 className="text-lg font-extrabold">Aarav Kulkarni</h1>
+                  <p className="text-xs text-white/75">
+                    Nagpur Passport · 18+ Member
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-xl bg-white/95 px-2.5 py-1.5 shadow-xs">
+                <img
+                  src="./rangat-logo.png"
+                  alt="Rangat"
+                  className="h-5 w-auto object-contain"
+                />
               </div>
             </div>
-            <div className="rounded-xl bg-white/95 px-2.5 py-1.5 shadow-xs">
-              <img
-                src="./rangat-logo.png"
-                alt="Rangat"
-                className="h-5 w-auto object-contain"
-              />
-            </div>
-          </div>
 
-          <div className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4 text-center">
-            <div>
-              <span className="block text-lg font-extrabold">
-                {stampsEarnedCount}/{NAGPUR_PASSPORT_STAMPS.length}
-              </span>
-              <span className="text-[11px] text-white/75">Stamps</span>
+            <div className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4 text-center">
+              <div>
+                <span className="block text-lg font-extrabold">
+                  {stampsEarnedCount}/{NAGPUR_PASSPORT_STAMPS.length}
+                </span>
+                <span className="text-[11px] text-white/75">Stamps</span>
+              </div>
+              <div>
+                <span className="block text-lg font-extrabold">
+                  {checkedSpots.length}
+                </span>
+                <span className="text-[11px] text-white/75">Check-ins</span>
+              </div>
+              <div>
+                <span className="block text-lg font-extrabold">
+                  {savedSpots.length}
+                </span>
+                <span className="text-[11px] text-white/75">Saved</span>
+              </div>
             </div>
-            <div>
-              <span className="block text-lg font-extrabold">
-                {checkedSpots.length}
-              </span>
-              <span className="text-[11px] text-white/75">Check-ins</span>
-            </div>
-            <div>
-              <span className="block text-lg font-extrabold">
-                {savedSpots.length}
-              </span>
-              <span className="text-[11px] text-white/75">Saved</span>
-            </div>
-          </div>
-        </section>
+          </CardContent>
+        </Card>
 
         {/* Monthly Challenge */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-[#18172B]">
-              <Target className="h-4 w-4 text-[#D9561F]" />
-              <span>Monthly Exploration Challenge</span>
-            </h2>
-            <span className="text-xs font-bold text-[#0F7A6C]">
-              {foodExplorationCount} / 3
-            </span>
-          </div>
-          <p className="mt-1.5 text-sm font-bold text-[#18172B]">
-            Try 3 local Nagpur food spots
-          </p>
-          <p className="text-xs text-slate-500">
-            Check in at any street stall or local spot—no minimum spend needed.
-          </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-[#0F7A6C] transition-all duration-300"
-              style={{ width: `${(foodExplorationCount / 3) * 100}%` }}
+        <Card className="rounded-3xl py-0 shadow-xs">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <Target className="h-4 w-4 text-[#D9561F]" />
+                <span>Monthly Exploration Challenge</span>
+              </h2>
+              <Badge
+                variant="secondary"
+                className="bg-[#0F7A6C]/12 text-xs font-bold text-[#0F7A6C]"
+              >
+                {foodExplorationCount} / 3
+              </Badge>
+            </div>
+            <p className="mt-1.5 text-sm font-bold text-foreground">
+              Try 3 local Nagpur food spots
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Check in at any street stall or local spot—no minimum spend
+              needed.
+            </p>
+            <Progress
+              value={(foodExplorationCount / 3) * 100}
+              className="mt-3 *:data-[slot=progress-track]:h-2 [&_[data-slot=progress-indicator]]:bg-[#0F7A6C]"
             />
-          </div>
-        </section>
+          </CardContent>
+        </Card>
 
         {/* Nagpur Stamps */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <h2 className="flex items-center gap-2 text-xs font-bold text-[#18172B]">
-            <Award className="h-4 w-4 text-[#B33A62]" />
-            <span>City Stamps</span>
-          </h2>
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
-            {NAGPUR_PASSPORT_STAMPS.map((stamp) => {
-              const meta = CATEGORY_META[stamp.category];
-              const { Icon } = meta;
-              const unlocked =
-                stamp.id === 'stamp-poha'
-                  ? foodExplorationCount >= 3
-                  : stamp.id === 'stamp-heritage'
-                    ? cultureExplored
-                    : stamp.earned;
-              const current =
-                stamp.id === 'stamp-poha'
-                  ? foodExplorationCount
-                  : stamp.id === 'stamp-heritage'
-                    ? cultureExplored
-                      ? 1
-                      : 0
-                    : stamp.progressCurrent;
+        <Card className="rounded-3xl py-0 shadow-xs">
+          <CardContent className="p-4">
+            <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <Award className="h-4 w-4 text-[#B33A62]" />
+              <span>City Stamps</span>
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              {NAGPUR_PASSPORT_STAMPS.map((stamp) => {
+                const meta = CATEGORY_META[stamp.category];
+                const { Icon } = meta;
+                const unlocked =
+                  stamp.id === 'stamp-poha'
+                    ? foodExplorationCount >= 3
+                    : stamp.id === 'stamp-heritage'
+                      ? cultureExplored
+                      : stamp.earned;
+                const current =
+                  stamp.id === 'stamp-poha'
+                    ? foodExplorationCount
+                    : stamp.id === 'stamp-heritage'
+                      ? cultureExplored
+                        ? 1
+                        : 0
+                      : stamp.progressCurrent;
 
-              return (
-                <div
-                  key={stamp.id}
-                  className={`rounded-2xl border p-3 ${
-                    unlocked
-                      ? 'border-[#0F7A6C]/30 bg-[#0F7A6C]/6'
-                      : 'border-slate-200 bg-slate-50/70'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`flex h-8 w-8 items-center justify-center rounded-xl ${meta.softBg} ${meta.textClass}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        unlocked
-                          ? 'bg-[#0F7A6C] text-white'
-                          : 'bg-slate-200 text-slate-600'
-                      }`}
-                    >
-                      {unlocked
-                        ? 'Earned'
-                        : `${current}/${stamp.progressTarget}`}
-                    </span>
+                return (
+                  <div
+                    key={stamp.id}
+                    className={`rounded-2xl border p-3 ${
+                      unlocked
+                        ? 'border-[#0F7A6C]/30 bg-[#0F7A6C]/6'
+                        : 'border-border bg-muted/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`flex h-8 w-8 items-center justify-center rounded-xl ${meta.softBg} ${meta.textClass}`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <Badge
+                        variant={unlocked ? 'default' : 'secondary'}
+                        className={`text-[10px] font-bold ${
+                          unlocked
+                            ? 'bg-[#0F7A6C] text-white'
+                            : 'text-muted-foreground'
+                        }`}
+                      >
+                        {unlocked
+                          ? 'Earned'
+                          : `${current}/${stamp.progressTarget}`}
+                      </Badge>
+                    </div>
+                    <p className="mt-2.5 text-xs font-bold text-foreground">
+                      {stamp.title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                      {stamp.subtitle}
+                    </p>
                   </div>
-                  <p className="mt-2.5 text-xs font-bold text-[#18172B]">
-                    {stamp.title}
-                  </p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                    {stamp.subtitle}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Recent Check-Ins */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-[#18172B]">
-              <CheckCircle2 className="h-4 w-4 text-[#0F7A6C]" />
-              <span>Recent Check-Ins</span>
-            </h2>
-            <span className="text-xs font-semibold text-slate-500">
-              1h privacy delay active
-            </span>
-          </div>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {checkedSpots.map((spot) => (
-              <button
-                key={spot.id}
-                type="button"
-                onClick={() => onJumpToPlace(spot.id)}
-                className="rounded-full bg-[#0F7A6C]/10 px-3 py-1.5 text-xs font-semibold text-[#0B6156] hover:bg-[#0F7A6C]/18"
-              >
-                {spot.title}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Saved Spots */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-[#18172B]">
-              <Bookmark className="h-4 w-4 text-[#B33A62]" />
-              <span>Saved Spots</span>
-            </h2>
-            <span className="text-xs font-semibold text-slate-500">
-              {savedSpots.length}
-            </span>
-          </div>
-
-          {savedSpots.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-500">
-              Save any Nagpur spot from the map to keep it here.
-            </p>
-          ) : (
-            <div className="mt-3 divide-y divide-slate-100">
-              {savedSpots.map((spot) => (
-                <button
+        <Card className="rounded-3xl py-0 shadow-xs">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <CheckCircle2 className="h-4 w-4 text-[#0F7A6C]" />
+                <span>Recent Check-Ins</span>
+              </h2>
+              <span className="text-xs font-semibold text-muted-foreground">
+                1h privacy delay active
+              </span>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {checkedSpots.map((spot) => (
+                <Badge
                   key={spot.id}
-                  type="button"
-                  onClick={() => onJumpToPlace(spot.id)}
-                  className="flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-slate-50 first:pt-0 last:pb-0"
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => onJumpToPlace(spot.id)}
+                    />
+                  }
+                  variant="secondary"
+                  className="h-7 cursor-pointer bg-[#0F7A6C]/10 px-3 text-xs font-semibold text-[#0B6156] hover:bg-[#0F7A6C]/20"
                 >
-                  <SmartImage
-                    src={spot.imageUrl}
-                    fallbackSrc={spot.fallbackImageUrl}
-                    alt={spot.title}
-                    className="h-11 w-14 shrink-0 rounded-xl"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-[#18172B]">
-                      {spot.title}
-                    </p>
-                    <p className="flex items-center gap-1 truncate text-[11px] text-slate-500">
-                      <MapPin className="h-3 w-3 text-[#D9561F]" />
-                      {spot.areaName}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-xs font-semibold text-[#0F7A6C]">
-                    View
-                  </span>
-                </button>
+                  {spot.title}
+                </Badge>
               ))}
             </div>
-          )}
-        </section>
+          </CardContent>
+        </Card>
+
+        {/* Saved Spots */}
+        <Card className="rounded-3xl py-0 shadow-xs">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <Bookmark className="h-4 w-4 text-[#B33A62]" />
+                <span>Saved Spots</span>
+              </h2>
+              <span className="text-xs font-semibold text-muted-foreground">
+                {savedSpots.length}
+              </span>
+            </div>
+
+            {savedSpots.length === 0 ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Save any Nagpur spot from the map to keep it here.
+              </p>
+            ) : (
+              <div className="mt-3 divide-y divide-border">
+                {savedSpots.map((spot) => (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    onClick={() => onJumpToPlace(spot.id)}
+                    className="flex w-full items-center gap-3 py-2.5 text-left transition first:pt-0 last:pb-0 hover:bg-muted/40"
+                  >
+                    <SmartImage
+                      src={spot.imageUrl}
+                      fallbackSrc={spot.fallbackImageUrl}
+                      alt={spot.title}
+                      className="h-11 w-14 shrink-0 rounded-xl"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-foreground">
+                        {spot.title}
+                      </p>
+                      <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                        <MapPin className="h-3 w-3 text-[#D9561F]" />
+                        {spot.areaName}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-[#0F7A6C]">
+                      View
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Private Memories */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <h2 className="flex items-center gap-2 text-xs font-bold text-[#18172B]">
-            <Camera className="h-4 w-4 text-[#D9561F]" />
-            <span>Your Memories</span>
-          </h2>
-          <div className="mt-3 space-y-2.5">
-            {ownMemories.map((mom) => {
-              const meta = CATEGORY_META[mom.category];
-              return (
-                <div
-                  key={mom.id}
-                  className="flex items-center gap-3 rounded-2xl bg-slate-50 p-2.5"
-                >
-                  <SmartImage
-                    src={mom.imageDataUrl}
-                    fallbackSrc={
-                      mom.fallbackImageUrl ??
-                      buildMomentBackdropSvg(
-                        mom.placeTitle,
-                        mom.areaName,
-                        meta.colorHex,
-                        '#2E2A5B',
-                        'NGP',
-                      )
-                    }
-                    alt={mom.placeTitle}
-                    className="h-12 w-16 shrink-0 rounded-xl"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-[#18172B]">
-                      {mom.placeTitle}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500">
-                      {mom.caption}
-                    </p>
-                    <p className="text-[10px] font-semibold text-[#0B6156]">
-                      {formatFreshness(mom.minutesAgo)}
-                    </p>
+        <Card className="rounded-3xl py-0 shadow-xs">
+          <CardContent className="p-4">
+            <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <Camera className="h-4 w-4 text-[#D9561F]" />
+              <span>Your Memories</span>
+            </h2>
+            <div className="mt-3 space-y-2.5">
+              {ownMemories.map((mom) => {
+                const meta = CATEGORY_META[mom.category];
+                return (
+                  <div
+                    key={mom.id}
+                    className="flex items-center gap-3 rounded-2xl bg-muted/50 p-2.5"
+                  >
+                    <SmartImage
+                      src={mom.imageDataUrl}
+                      fallbackSrc={
+                        mom.fallbackImageUrl ??
+                        buildMomentBackdropSvg(
+                          mom.placeTitle,
+                          mom.areaName,
+                          meta.colorHex,
+                          '#2E2A5B',
+                          'NGP',
+                        )
+                      }
+                      alt={mom.placeTitle}
+                      className="h-12 w-16 shrink-0 rounded-xl"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-foreground">
+                        {mom.placeTitle}
+                      </p>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {mom.caption}
+                      </p>
+                      <p className="text-[10px] font-semibold text-[#0B6156]">
+                        {formatFreshness(mom.minutesAgo)}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Privacy & Moderation Controls */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <button
-            type="button"
-            onClick={() => setPrivacyOpen((v) => !v)}
-            className="flex w-full items-center justify-between text-left"
-          >
-            <span className="flex items-center gap-2 text-xs font-bold text-[#18172B]">
-              <ShieldCheck className="h-4 w-4 text-[#0F7A6C]" />
-              <span>Privacy, Safety &amp; Moderation</span>
-            </span>
-            {privacyOpen ? (
-              <ChevronUp className="h-4 w-4 text-slate-400" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-slate-400" />
-            )}
-          </button>
-
-          {privacyOpen && (
-            <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs leading-relaxed text-slate-600">
-              <p>
-                • No background tracking—location is checked only when you tap
-                Check In.
-              </p>
-              <p>
-                • Photos are resized in browser canvas to strip camera GPS
-                metadata.
-              </p>
-              <p>
-                • India IT Rules &amp; DPDP ready: 2h/3h takedown logging and
-                full account deletion.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={onOpenModerationDemo}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2E2A5B] px-3.5 py-1.5 text-xs font-bold text-white"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Moderation Queue</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteToast(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#B33A62]/30 px-3.5 py-1.5 text-xs font-bold text-[#962B4E]"
-                >
-                  <ShieldAlert className="h-3.5 w-3.5" />
-                  <span>Delete Account</span>
-                </button>
-              </div>
-              {deleteToast && (
-                <p className="rounded-xl bg-amber-50 p-2.5 text-[11px] font-medium text-amber-900">
-                  Account deletion workflow executes cleanly via Supabase Auth
-                  &amp; Storage in the live release.
-                </p>
+        <Card className="rounded-3xl py-0 shadow-xs">
+          <CardContent className="p-4">
+            <button
+              type="button"
+              onClick={() => setPrivacyOpen((v) => !v)}
+              className="flex w-full items-center justify-between text-left"
+            >
+              <span className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <ShieldCheck className="h-4 w-4 text-[#0F7A6C]" />
+                <span>Privacy, Safety &amp; Moderation</span>
+              </span>
+              {privacyOpen ? (
+                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
               )}
-            </div>
-          )}
+            </button>
 
-          <button
-            type="button"
-            onClick={onResetDemo}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Local Preview Data</span>
-          </button>
-        </section>
+            {privacyOpen && (
+              <div className="mt-3 space-y-2 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  • No background tracking—location is checked only when you tap
+                  Check In.
+                </p>
+                <p>
+                  • Photos are resized in browser canvas to strip camera GPS
+                  metadata.
+                </p>
+                <p>
+                  • India IT Rules &amp; DPDP ready: 2h/3h takedown logging and
+                  full account deletion.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    type="button"
+                    size="xs"
+                    onClick={onOpenModerationDemo}
+                    className="rounded-full px-3.5 text-xs font-bold"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>Moderation Queue</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => setDeleteToast(true)}
+                    className="rounded-full border-[#B33A62]/30 px-3.5 text-xs font-bold text-[#962B4E]"
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    <span>Delete Account</span>
+                  </Button>
+                </div>
+                {deleteToast && (
+                  <Alert className="bg-amber-50 text-amber-900">
+                    <AlertDescription className="text-[11px] font-medium text-amber-900">
+                      Account deletion workflow executes cleanly via Supabase
+                      Auth &amp; Storage in the live release.
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            )}
+
+            <Separator className="my-3" />
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onResetDemo}
+              className="h-9 w-full rounded-xl text-xs font-semibold text-muted-foreground"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset Local Preview Data</span>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

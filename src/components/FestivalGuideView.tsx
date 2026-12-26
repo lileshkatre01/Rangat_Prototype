@@ -21,6 +21,27 @@ import {
   Users,
   WifiOff,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FESTIVAL_ROUTES } from '../data/festivalSeed';
 import { NAGPUR_BOUNDS } from '../data/nagpurSeed';
 import type { AmenityType, FestivalAmenity } from '../types/rangat';
@@ -431,59 +452,66 @@ export function FestivalGuideView({
   const currentStory = route.story[storyLang];
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-slate-50/70">
-      <header className="shrink-0 border-b border-slate-200/80 bg-white px-4 py-3">
+    <div className="relative flex flex-1 flex-col overflow-hidden bg-muted/40">
+      <header className="shrink-0 border-b border-border bg-card px-4 py-3">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
               type="button"
+              size="sm"
+              variant="secondary"
               onClick={onBackToMap}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#18172B] hover:bg-slate-200"
+              className="rounded-full px-3 text-xs font-bold"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Map</span>
-            </button>
+            </Button>
 
-            <div className="flex rounded-full bg-slate-100 p-0.5">
-              {FESTIVAL_ROUTES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFestivalId(item.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                    festivalId === item.id
-                      ? 'bg-[#D9561F] text-white'
-                      : 'text-slate-600 hover:text-[#18172B]'
-                  }`}
-                >
-                  {item.id === 'shobha-yatra'
-                    ? 'Ram Navami Shobha Yatra'
-                    : 'Gudi Padwa Walk'}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={festivalId}
+              onValueChange={(v) => v && setFestivalId(v)}
+            >
+              <TabsList className="rounded-full">
+                {FESTIVAL_ROUTES.map((item) => (
+                  <TabsTrigger
+                    key={item.id}
+                    value={item.id}
+                    className="rounded-full px-3 text-xs font-bold data-active:bg-[#D9561F] data-active:text-white"
+                  >
+                    {item.id === 'shobha-yatra'
+                      ? 'Ram Navami Shobha Yatra'
+                      : 'Gudi Padwa Walk'}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1 rounded-full bg-[#0F7A6C]/10 px-2.5 py-1 text-[11px] font-bold text-[#0B6156] sm:inline-flex">
+            <Badge
+              variant="secondary"
+              className="hidden bg-[#0F7A6C]/10 text-[11px] font-bold text-[#0B6156] sm:inline-flex"
+            >
               <WifiOff className="h-3.5 w-3.5" />
               Saved offline
-            </span>
-            <button
+            </Badge>
+            <Button
               type="button"
+              size="sm"
+              variant="destructive"
               onClick={() => setSosModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-red-700"
+              className="rounded-full bg-red-600 px-3.5 text-xs font-bold text-white hover:bg-red-700"
             >
               <PhoneCall className="h-3.5 w-3.5" />
               <span>Call 112</span>
-            </button>
+            </Button>
           </div>
         </div>
       </header>
 
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
         <div className="mx-auto grid max-w-4xl gap-4 lg:grid-cols-12">
-          {/* Left / Main Route Map + Hero */}
+          {/* Left Column */}
           <div className="space-y-4 lg:col-span-7">
             <div className="relative h-36 overflow-hidden rounded-3xl shadow-xs">
               <SmartImage
@@ -504,87 +532,104 @@ export function FestivalGuideView({
               </div>
             </div>
 
-            <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
+            <Card className="gap-0 overflow-hidden rounded-3xl py-0 shadow-xs">
               <div className="relative h-64 w-full sm:h-72">
                 <div ref={mapContainerRef} className="h-full w-full" />
                 <div className="pointer-events-none absolute left-3 top-3 flex gap-1.5">
-                  <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#D9561F] shadow-sm">
+                  <Badge
+                    variant="secondary"
+                    className="bg-white/95 text-[11px] font-bold text-[#D9561F] shadow-sm"
+                  >
                     Head at Checkpoint {currentCp.seqNo}
-                  </span>
-                  <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#18172B] shadow-sm">
+                  </Badge>
+                  <Badge
+                    variant="secondary"
+                    className="bg-white/95 text-[11px] font-bold text-foreground shadow-sm"
+                  >
                     {(route.totalDistanceM / 1000).toFixed(1)} km loop
-                  </span>
+                  </Badge>
                 </div>
               </div>
 
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 px-3.5 py-2.5">
-                <button
-                  type="button"
-                  onClick={() => setAmenityFilter('all')}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
-                    amenityFilter === 'all'
-                      ? 'bg-[#18172B] text-white'
-                      : 'bg-slate-100 text-slate-600'
-                  }`}
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-border px-3.5 py-2.5">
+                <Badge
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setAmenityFilter('all')}
+                    />
+                  }
+                  variant={amenityFilter === 'all' ? 'default' : 'secondary'}
+                  className="h-6 cursor-pointer px-3 text-xs font-semibold"
                 >
                   All facilities
-                </button>
+                </Badge>
                 {(Object.keys(AMENITY_META) as AmenityType[]).map((type) => {
                   const meta = AMENITY_META[type];
                   const { Icon } = meta;
                   const active = amenityFilter === type;
                   return (
-                    <button
+                    <Badge
                       key={type}
-                      type="button"
-                      onClick={() => setAmenityFilter(type)}
-                      className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                        active
-                          ? 'text-white'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                      }`}
+                      render={
+                        <button
+                          type="button"
+                          onClick={() => setAmenityFilter(type)}
+                        />
+                      }
+                      variant={active ? 'default' : 'secondary'}
+                      className="h-6 cursor-pointer gap-1.5 px-3 text-xs font-semibold"
                       style={
-                        active ? { backgroundColor: meta.colorHex } : undefined
+                        active
+                          ? { backgroundColor: meta.colorHex, color: '#FFFFFF' }
+                          : undefined
                       }
                     >
                       <Icon className="h-3 w-3" />
                       <span>{meta.label}</span>
-                    </button>
+                    </Badge>
                   );
                 })}
               </div>
 
               {selectedAmenity ? (
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-4 py-2.5">
+                <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/50 px-4 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-[#18172B]">
+                    <p className="truncate text-xs font-bold text-foreground">
                       {selectedAmenity.name}
                     </p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-[11px] text-muted-foreground">
                       {selectedAmenity.note}
                     </p>
                   </div>
-                  <a
-                    href={buildGoogleMapsDirectionsUrl(
-                      selectedAmenity.coordinates,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#2E2A5B] px-3 py-1.5 text-xs font-bold text-white"
+                  <Button
+                    size="xs"
+                    className="rounded-full px-3 text-xs font-bold"
+                    render={
+                      <a
+                        href={buildGoogleMapsDirectionsUrl(
+                          selectedAmenity.coordinates,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
                   >
                     <span>Directions</span>
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </Button>
                 </div>
               ) : (
-                <div className="no-scrollbar flex gap-2 overflow-x-auto border-t border-slate-100 px-3.5 py-2.5">
+                <div className="no-scrollbar flex gap-2 overflow-x-auto border-t border-border px-3.5 py-2.5">
                   {visibleAmenities.map((am) => {
                     const meta = AMENITY_META[am.type];
                     const { Icon } = meta;
                     return (
-                      <button
+                      <Button
                         key={am.id}
                         type="button"
+                        size="xs"
+                        variant="outline"
                         onClick={() => {
                           setSelectedAmenity(am);
                           mapRef.current?.easeTo({
@@ -592,75 +637,92 @@ export function FestivalGuideView({
                             zoom: 15,
                           });
                         }}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#18172B] hover:bg-slate-50"
+                        className="shrink-0 rounded-full px-3 text-[11px] font-semibold"
                       >
                         <Icon
                           className="h-3.5 w-3.5"
                           style={{ color: meta.colorHex }}
                         />
                         <span>{am.name}</span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               )}
-            </section>
+            </Card>
           </div>
 
-          {/* Right Column: Live ETA + Volunteer Controls + Trilingual Story */}
+          {/* Right Column */}
           <div className="space-y-4 lg:col-span-5">
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-1.5 text-xs font-bold text-[#18172B]">
-                  <Clock className="h-4 w-4 text-[#D9561F]" />
-                  <span>When should I leave?</span>
-                </h2>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${etaSummary.badgeClass}`}
-                >
-                  {etaSummary.statusText}
-                </span>
-              </div>
+            <Card className="rounded-3xl py-0 shadow-xs">
+              <CardContent className="p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                    <Clock className="h-4 w-4 text-[#D9561F]" />
+                    <span>When should I leave?</span>
+                  </h2>
+                  <Badge
+                    variant="secondary"
+                    className={`text-[11px] font-bold ${etaSummary.badgeClass}`}
+                  >
+                    {etaSummary.statusText}
+                  </Badge>
+                </div>
 
-              <div className="mt-3 rounded-2xl bg-slate-50 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Current Location
-                </p>
-                <p className="text-sm font-extrabold text-[#18172B]">
-                  CP {currentCp.seqNo}: {currentCp.name}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {currentCp.landmarkHint} · Crowd:{' '}
-                  <span className="font-bold uppercase text-[#B33A62]">
-                    {crowd}
-                  </span>
-                </p>
-              </div>
+                <div className="mt-3 rounded-2xl bg-muted/50 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Current Location
+                  </p>
+                  <p className="text-sm font-extrabold text-foreground">
+                    CP {currentCp.seqNo}: {currentCp.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {currentCp.landmarkHint} · Crowd:{' '}
+                    <span className="font-bold uppercase text-[#B33A62]">
+                      {crowd}
+                    </span>
+                  </p>
+                </div>
 
-              <div className="mt-3">
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Your watching spot
-                </label>
-                <select
-                  value={watchCpIndex}
-                  onChange={(e) => setWatchCpIndex(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-[#18172B]"
-                >
-                  {route.checkpoints.map((cp, idx) => (
-                    <option key={cp.id} value={idx}>
-                      CP {cp.seqNo}: {cp.name} (
-                      {(cp.distanceFromStartM / 1000).toFixed(1)} km)
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <div className="mt-3 space-y-1">
+                  <Label className="text-[11px] font-semibold text-muted-foreground">
+                    Your watching spot
+                  </Label>
+                  <Select
+                    value={String(watchCpIndex)}
+                    onValueChange={(v) => v && setWatchCpIndex(Number(v))}
+                  >
+                    <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-bold">
+                      <SelectValue>
+                        {(() => {
+                          const cp = route.checkpoints[watchCpIndex];
+                          return cp
+                            ? `CP ${cp.seqNo}: ${cp.name} (${(cp.distanceFromStartM / 1000).toFixed(1)} km)`
+                            : `Checkpoint ${watchCpIndex + 1}`;
+                        })()}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {route.checkpoints.map((cp, idx) => (
+                        <SelectItem
+                          key={cp.id}
+                          value={String(idx)}
+                          className="text-xs"
+                        >
+                          CP {cp.seqNo}: {cp.name} (
+                          {(cp.distanceFromStartM / 1000).toFixed(1)} km)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-              <div className="mt-3 rounded-2xl bg-[#0F7A6C]/10 p-3 text-xs font-bold text-[#0B6156]">
-                {etaSummary.etaText}
-              </div>
+                <div className="mt-3 rounded-2xl bg-[#0F7A6C]/10 p-3 text-xs font-bold text-[#0B6156]">
+                  {etaSummary.etaText}
+                </div>
 
-              {/* Collapsible Interactive Volunteer Ping Bar */}
-              <div className="mt-3 border-t border-slate-100 pt-3">
+                <Separator className="my-3" />
+
                 <button
                   type="button"
                   onClick={() => setVolunteerOpen((v) => !v)}
@@ -678,10 +740,11 @@ export function FestivalGuideView({
                 </button>
 
                 {volunteerOpen && (
-                  <div className="mt-2.5 space-y-2 rounded-2xl bg-slate-50 p-3">
+                  <div className="mt-2.5 space-y-2 rounded-2xl bg-muted/50 p-3">
                     <div className="flex flex-wrap gap-1.5">
-                      <button
+                      <Button
                         type="button"
+                        size="xs"
                         onClick={() => {
                           setCurrentCpIndex((prev) =>
                             prev + 1 < route.checkpoints.length ? prev + 1 : 0,
@@ -689,166 +752,176 @@ export function FestivalGuideView({
                           setHeartbeat('moving');
                           setLastPingMins(0);
                         }}
-                        className="rounded-full bg-[#D9561F] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#c24a18]"
+                        className="rounded-full bg-[#D9561F] px-3 text-xs font-bold text-white hover:bg-[#c24a18]"
                       >
                         Next Checkpoint
-                      </button>
+                      </Button>
 
-                      <button
+                      <Button
                         type="button"
+                        size="xs"
+                        variant={
+                          heartbeat === 'aarti_pause' ? 'default' : 'outline'
+                        }
                         onClick={() => {
                           setHeartbeat((h) =>
                             h === 'aarti_pause' ? 'moving' : 'aarti_pause',
                           );
                           setLastPingMins(1);
                         }}
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                        className={`rounded-full px-3 text-xs font-semibold ${
                           heartbeat === 'aarti_pause'
-                            ? 'bg-amber-500 text-white'
-                            : 'bg-white text-slate-700 ring-1 ring-slate-200'
+                            ? 'bg-amber-500 text-white hover:bg-amber-600'
+                            : ''
                         }`}
                       >
                         {heartbeat === 'aarti_pause'
                           ? 'Resume Moving'
                           : 'Aarti Pause'}
-                      </button>
+                      </Button>
 
-                      <button
+                      <Button
                         type="button"
+                        size="xs"
+                        variant={
+                          heartbeat === 'stale_delay' ? 'destructive' : 'outline'
+                        }
                         onClick={() => {
                           setHeartbeat((h) =>
                             h === 'stale_delay' ? 'moving' : 'stale_delay',
                           );
                           setLastPingMins((m) => (m >= 15 ? 2 : 18));
                         }}
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                          heartbeat === 'stale_delay'
-                            ? 'bg-red-600 text-white'
-                            : 'bg-white text-slate-700 ring-1 ring-slate-200'
-                        }`}
+                        className="rounded-full px-3 text-xs font-semibold"
                       >
                         {heartbeat === 'stale_delay'
                           ? 'Clear Delay'
                           : '15m+ Delay'}
-                      </button>
+                      </Button>
                     </div>
 
                     <div className="flex items-center gap-1.5 pt-1">
-                      <span className="text-[11px] font-semibold text-slate-500">
+                      <span className="text-[11px] font-semibold text-muted-foreground">
                         Crowd:
                       </span>
                       {(['calm', 'busy', 'packed'] as const).map((level) => (
-                        <button
+                        <Button
                           key={level}
                           type="button"
+                          size="xs"
+                          variant={crowd === level ? 'default' : 'outline'}
                           onClick={() => setCrowd(level)}
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
-                            crowd === level
-                              ? 'bg-[#2E2A5B] text-white'
-                              : 'bg-white text-slate-600 ring-1 ring-slate-200'
-                          }`}
+                          className="rounded-full px-2.5 text-[11px] font-bold capitalize"
                         >
                           {level}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
                 )}
-              </div>
-            </section>
+              </CardContent>
+            </Card>
 
-            {/* Trilingual Story */}
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-1.5 text-xs font-bold text-[#18172B]">
-                  <Languages className="h-4 w-4 text-[#0F7A6C]" />
-                  <span>Festival Story</span>
-                </h2>
-                <div className="flex rounded-full bg-slate-100 p-0.5">
-                  {(
-                    [
-                      { id: 'en', label: 'EN' },
-                      { id: 'mr', label: 'मराठी' },
-                      { id: 'hi', label: 'हिन्दी' },
-                    ] as const
-                  ).map((lang) => (
-                    <button
-                      key={lang.id}
-                      type="button"
-                      onClick={() => setStoryLang(lang.id)}
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        storyLang === lang.id
-                          ? 'bg-[#2E2A5B] text-white'
-                          : 'text-slate-600'
-                      }`}
-                    >
-                      {lang.label}
-                    </button>
-                  ))}
+            {/* Trilingual Story with Shadcn Tabs */}
+            <Card className="rounded-3xl py-0 shadow-xs">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                    <Languages className="h-4 w-4 text-[#0F7A6C]" />
+                    <span>Festival Story</span>
+                  </h2>
+                  <Tabs
+                    value={storyLang}
+                    onValueChange={(v) => v && setStoryLang(v as StoryLang)}
+                  >
+                    <TabsList className="h-7 rounded-full">
+                      <TabsTrigger
+                        value="en"
+                        className="rounded-full px-2.5 text-[11px] font-bold"
+                      >
+                        EN
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="mr"
+                        className="rounded-full px-2.5 text-[11px] font-bold"
+                      >
+                        मराठी
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="hi"
+                        className="rounded-full px-2.5 text-[11px] font-bold"
+                      >
+                        हिन्दी
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
                 </div>
-              </div>
 
-              <h3 className="mt-3 text-sm font-extrabold text-[#18172B]">
-                {currentStory.title}
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                {currentStory.history}
-              </p>
-              <div className="mt-3 rounded-2xl bg-[#2E2A5B]/6 p-3 text-xs leading-relaxed text-[#2E2A5B]">
-                <span className="inline-flex items-center gap-1 font-bold">
-                  <Sparkles className="h-3.5 w-3.5 text-[#D9561F]" />
-                  Local tip:
-                </span>{' '}
-                {currentStory.etiquetteTip}
-              </div>
-            </section>
+                <h3 className="mt-3 text-sm font-extrabold text-foreground">
+                  {currentStory.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  {currentStory.history}
+                </p>
+                <div className="mt-3 rounded-2xl bg-primary/6 p-3 text-xs leading-relaxed text-primary">
+                  <span className="inline-flex items-center gap-1 font-bold">
+                    <Sparkles className="h-3.5 w-3.5 text-[#D9561F]" />
+                    Local tip:
+                  </span>{' '}
+                  {currentStory.etiquetteTip}
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
 
-      {sosModalOpen && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl">
-            <div className="flex items-center gap-2 text-red-700">
+      {/* Emergency 112 Shadcn Dialog */}
+      <Dialog open={sosModalOpen} onOpenChange={setSosModalOpen}>
+        <DialogContent className="rounded-3xl sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-700">
               <ShieldAlert className="h-5 w-5" />
-              <h3 className="text-sm font-extrabold">
-                Emergency Safe Corridor
-              </h3>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <span>Emergency Safe Corridor</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs">
               Saved offline so your nearest exit lane and emergency dial stay
               reachable even in heavy crowd signal drops.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="rounded-2xl bg-muted/50 p-3 text-xs">
+            <p className="font-bold text-foreground">
+              <MapPin className="mr-1 inline h-3.5 w-3.5 text-[#0F7A6C]" />
+              Nearest Exit:{' '}
+              {route.amenities.find((a) => a.type === 'exit')?.name ??
+                'Main Road Dispersal Lane'}
             </p>
-            <div className="mt-3 rounded-2xl bg-slate-50 p-3 text-xs">
-              <p className="font-bold text-[#18172B]">
-                <MapPin className="mr-1 inline h-3.5 w-3.5 text-[#0F7A6C]" />
-                Nearest Exit:{' '}
-                {route.amenities.find((a) => a.type === 'exit')?.name ??
-                  'Main Road Dispersal Lane'}
-              </p>
-              <p className="mt-1 text-[11px] text-slate-500">
-                Procession Head: CP {currentCp.seqNo} ({currentCp.name})
-              </p>
-            </div>
-            <div className="mt-4 flex gap-2">
-              <a
-                href="tel:112"
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white"
-              >
-                <Navigation className="h-3.5 w-3.5" />
-                <span>Dial 112</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setSosModalOpen(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700"
-              >
-                Close
-              </button>
-            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Procession Head: CP {currentCp.seqNo} ({currentCp.name})
+            </p>
           </div>
-        </div>
-      )}
+
+          <DialogFooter className="sm:justify-between">
+            <Button
+              variant="destructive"
+              className="flex-1 rounded-xl bg-red-600 text-xs font-bold text-white hover:bg-red-700"
+              render={<a href="tel:112" />}
+            >
+              <Navigation className="h-3.5 w-3.5" />
+              <span>Dial 112</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSosModalOpen(false)}
+              className="rounded-xl text-xs font-semibold"
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

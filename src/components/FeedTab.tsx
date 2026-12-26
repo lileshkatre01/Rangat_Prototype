@@ -7,6 +7,16 @@ import {
   Plus,
   ShieldCheck,
 } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import type { Category, MomentItem } from '../types/rangat';
 import { formatFreshness } from '../utils/geo';
 import { buildMomentBackdropSvg } from '../utils/imageStrip';
@@ -45,58 +55,56 @@ export function FeedTab({
       : activeMoments.filter((m) => m.category === filterCat);
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-slate-50/70">
-      <header className="shrink-0 border-b border-slate-200/80 bg-white px-4 pb-3 pt-4">
+    <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
+      <header className="shrink-0 border-b border-border bg-card px-4 pb-3 pt-4">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-[#18172B]">
+            <h1 className="text-lg font-extrabold tracking-tight text-foreground">
               Moments in Nagpur
             </h1>
-            <p className="text-xs text-slate-500">
-              Live check-ins &amp; photos from the last 24 hours
+            <p className="text-xs text-muted-foreground">
+              Live check-ins, runs &amp; selfies from the last 24 hours
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={onOpenAddMoment}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#D9561F] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#c24a18]"
+            className="rounded-full bg-[#D9561F] px-4 text-xs font-bold text-white hover:bg-[#c24a18]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Share Moment</span>
-          </button>
+          </Button>
         </div>
 
         <div className="no-scrollbar mx-auto mt-3 flex max-w-2xl items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button
-            type="button"
-            onClick={() => setFilterCat('all')}
-            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${
-              filterCat === 'all'
-                ? 'border-[#18172B] bg-[#18172B] text-white'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            }`}
+          <Badge
+            render={<button type="button" onClick={() => setFilterCat('all')} />}
+            variant={filterCat === 'all' ? 'default' : 'outline'}
+            className="h-6 cursor-pointer px-3 text-xs font-semibold"
           >
-            All
-          </button>
+            All ({activeMoments.length})
+          </Badge>
           {ALL_CATEGORIES.map((cat) => {
             const meta = CATEGORY_META[cat];
             const { Icon } = meta;
             const active = filterCat === cat;
             return (
-              <button
+              <Badge
                 key={cat}
-                type="button"
-                onClick={() => setFilterCat(cat)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                render={
+                  <button type="button" onClick={() => setFilterCat(cat)} />
+                }
+                variant={active ? 'default' : 'outline'}
+                className="h-6 cursor-pointer gap-1.5 px-3 text-xs font-semibold"
+                style={
                   active
-                    ? 'border-transparent text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-                style={active ? { backgroundColor: meta.colorHex } : undefined}
+                    ? { backgroundColor: meta.colorHex, color: '#FFFFFF' }
+                    : undefined
+                }
               >
                 <Icon className="h-3 w-3" />
                 <span>{meta.label}</span>
-              </button>
+              </Badge>
             );
           })}
         </div>
@@ -105,21 +113,21 @@ export function FeedTab({
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
         <div className="mx-auto max-w-2xl space-y-5">
           {visibleMoments.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-              <p className="text-sm font-bold text-[#18172B]">
+            <Card className="p-8 text-center">
+              <p className="text-sm font-bold text-foreground">
                 No moments in this category yet
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Be the first to share what it feels like right now.
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={onOpenAddMoment}
-                className="mt-4 rounded-full bg-[#2E2A5B] px-5 py-2 text-xs font-bold text-white"
+                className="mx-auto mt-4 rounded-full px-5 text-xs font-bold"
               >
                 Post a Moment
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             visibleMoments.map((moment) => {
               const meta = CATEGORY_META[moment.category];
@@ -136,39 +144,41 @@ export function FeedTab({
                 .toUpperCase();
 
               return (
-                <article
+                <Card
                   key={moment.id}
-                  className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs transition hover:shadow-md"
+                  className="gap-0 overflow-hidden rounded-3xl py-0 shadow-xs transition hover:shadow-md"
                 >
-                  {/* Author bar */}
-                  <div className="flex items-center justify-between px-4 py-3">
+                  <CardHeader className="flex flex-row items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2E2A5B] text-xs font-bold text-white">
-                        {initials}
-                      </span>
+                      <Avatar className="size-9">
+                        <AvatarFallback className="bg-primary text-xs font-bold text-primary-foreground">
+                          {initials}
+                        </AvatarFallback>
+                      </Avatar>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-[#18172B]">
+                          <span className="text-xs font-bold text-foreground">
                             {moment.userName}
                           </span>
                           <ShieldCheck className="h-3.5 w-3.5 text-[#0F7A6C]" />
                         </div>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-muted-foreground">
                           {formatFreshness(moment.minutesAgo)} ·{' '}
                           {moment.expiresInHours}h left
                         </p>
                       </div>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${meta.softBg} ${meta.textClass}`}
+                    <Badge
+                      variant="secondary"
+                      className={`${meta.softBg} ${meta.textClass}`}
                     >
                       <Icon className="h-3 w-3" />
                       {meta.label}
-                    </span>
-                  </div>
+                    </Badge>
+                  </CardHeader>
 
-                  {/* Edge-to-edge Photo */}
+                  {/* Photo */}
                   <div
                     className="relative h-64 cursor-pointer bg-slate-900 sm:h-72"
                     onDoubleClick={() => {
@@ -206,64 +216,70 @@ export function FeedTab({
                     </button>
                   </div>
 
-                  {/* Caption & Clean Reactions */}
-                  <div className="p-4">
-                    <p className="text-[13px] leading-relaxed text-[#18172B]">
+                  <CardContent className="p-4 pb-3">
+                    <p className="text-[13px] leading-relaxed text-foreground">
                       {moment.caption}
                     </p>
-
-                    <p className="mt-2 text-xs font-medium text-slate-500">
+                    <p className="mt-2 text-xs font-medium text-muted-foreground">
                       {moment.crowd} · {moment.vibe} · {moment.wait}
                     </p>
+                  </CardContent>
 
-                    <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <div className="flex items-center gap-2">
-                        <button
+                  <Separator />
+
+                  <CardFooter className="justify-between bg-transparent px-4 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={cheered ? 'secondary' : 'ghost'}
+                        onClick={() => onToggleCheer(moment.id)}
+                        className={`rounded-full text-xs font-bold ${
+                          cheered
+                            ? 'bg-[#D9561F]/12 text-[#D9561F] hover:bg-[#D9561F]/20'
+                            : ''
+                        }`}
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${cheered ? 'fill-current' : ''}`}
+                        />
+                        <span>{moment.cheersCount}</span>
+                      </Button>
+
+                      {moment.placeId && (
+                        <Button
                           type="button"
-                          onClick={() => onToggleCheer(moment.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                            cheered
-                              ? 'bg-[#D9561F]/12 text-[#D9561F]'
-                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          size="sm"
+                          variant={saved ? 'secondary' : 'ghost'}
+                          onClick={() => onToggleSavePlace(moment.placeId!)}
+                          className={`rounded-full text-xs font-bold ${
+                            saved
+                              ? 'bg-[#B33A62]/12 text-[#962B4E] hover:bg-[#B33A62]/20'
+                              : ''
                           }`}
                         >
-                          <Heart
-                            className={`h-3.5 w-3.5 ${cheered ? 'fill-current' : ''}`}
+                          <Bookmark
+                            className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`}
                           />
-                          <span>{moment.cheersCount}</span>
-                        </button>
-
-                        {moment.placeId && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleSavePlace(moment.placeId!)}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                              saved
-                                ? 'bg-[#B33A62]/12 text-[#962B4E]'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                            }`}
-                          >
-                            <Bookmark
-                              className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`}
-                            />
-                            <span>{saved ? 'Saved' : 'Take me next time'}</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onReportMoment(moment.id, moment.placeTitle)
-                        }
-                        title="Report content"
-                        className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                      >
-                        <Flag className="h-3.5 w-3.5" />
-                      </button>
+                          <span>{saved ? 'Saved' : 'Take me next time'}</span>
+                        </Button>
+                      )}
                     </div>
-                  </div>
-                </article>
+
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="ghost"
+                      onClick={() =>
+                        onReportMoment(moment.id, moment.placeTitle)
+                      }
+                      title="Report content"
+                      className="rounded-full text-muted-foreground"
+                    >
+                      <Flag className="h-3.5 w-3.5" />
+                    </Button>
+                  </CardFooter>
+                </Card>
               );
             })
           )}

@@ -10,6 +10,25 @@ import {
   MessageSquareShare,
   Plus,
 } from 'lucide-react';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+} from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 import type {
   DiscoveryItem,
   PlanItem,
@@ -136,149 +155,186 @@ export function PlansTab({
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-slate-50/70">
-      <header className="shrink-0 border-b border-slate-200/80 bg-white px-4 pb-3.5 pt-4">
+    <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
+      <header className="shrink-0 border-b border-border bg-card px-4 pb-3.5 pt-4">
         <div className="mx-auto max-w-2xl">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-[#18172B]">
+              <h1 className="text-lg font-extrabold tracking-tight text-foreground">
                 Group Plans
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Lock plans fast and share straight into WhatsApp
               </p>
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => {
                 setComposerOpen((prev) => !prev);
                 if (composerOpen) onClearPreselectedSpot();
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2E2A5B] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#232049]"
+              className="rounded-full px-4 text-xs font-bold"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{composerOpen ? 'Close' : 'New Plan'}</span>
-            </button>
+            </Button>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={onOpenFestivalTeaser}
-            className="mt-3 flex w-full items-center justify-between rounded-2xl bg-[#D9561F]/10 px-3.5 py-2.5 text-left text-xs font-bold text-[#B24112] transition hover:bg-[#D9561F]/16"
+            className="mt-3 h-10 w-full justify-between rounded-2xl bg-[#D9561F]/10 px-3.5 text-xs font-bold text-[#B24112] hover:bg-[#D9561F]/16"
           >
             <span className="flex items-center gap-2">
               <Flame className="h-4 w-4 text-[#D9561F]" />
               <span>Ram Navami Shobha Yatra Live Guide</span>
             </span>
             <span className="text-xs font-extrabold">Open Guide</span>
-          </button>
+          </Button>
         </div>
       </header>
 
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
         <div className="mx-auto max-w-2xl space-y-4">
           {composerOpen && (
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-3 rounded-3xl border border-[#2E2A5B]/20 bg-white p-5 shadow-md"
-            >
-              <h2 className="text-sm font-extrabold text-[#18172B]">
-                Create a Meetup Card
-              </h2>
+            <Card className="rounded-3xl border-primary/20 py-0 shadow-md">
+              <CardContent className="p-5">
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <h2 className="text-sm font-extrabold text-foreground">
+                    Create a Meetup Card
+                  </h2>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Nagpur Spot or Event
-                </label>
-                <select
-                  value={spotId}
-                  onChange={(e) => setSpotId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-[#18172B]"
-                >
-                  {spots.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title} ({s.areaName})
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">
+                      Nagpur Spot or Event
+                    </Label>
+                    <Select
+                      value={spotId}
+                      onValueChange={(v) => v && setSpotId(v)}
+                    >
+                      <SelectTrigger className="h-10 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                        <SelectValue>
+                          {(() => {
+                            const found = spots.find((s) => s.id === spotId);
+                            return found
+                              ? `${found.title} (${found.areaName})`
+                              : spotId;
+                          })()}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {spots.map((s) => (
+                          <SelectItem
+                            key={s.id}
+                            value={s.id}
+                            className="text-xs"
+                          >
+                            {s.title} ({s.areaName})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Plan Title
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Post-lab chai & sunset walk"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs"
-                />
-              </div>
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">
+                      Plan Title
+                    </Label>
+                    <Input
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g., Post-lab chai & sunset walk"
+                      className="h-10 rounded-xl bg-muted/50 text-xs"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500">
-                    Meet Point
-                  </label>
-                  <input
-                    type="text"
-                    value={meetPoint}
-                    onChange={(e) => setMeetPoint(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500">
-                    Time
-                  </label>
-                  <input
-                    type="text"
-                    value={meetTimeLabel}
-                    onChange={(e) => setMeetTimeLabel(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                  />
-                </div>
-              </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                        Meet Point
+                      </Label>
+                      <Input
+                        type="text"
+                        value={meetPoint}
+                        onChange={(e) => setMeetPoint(e.target.value)}
+                        className="h-9 rounded-xl bg-muted/50 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                        Time
+                      </Label>
+                      <Input
+                        type="text"
+                        value={meetTimeLabel}
+                        onChange={(e) => setMeetTimeLabel(e.target.value)}
+                        className="h-9 rounded-xl bg-muted/50 text-xs"
+                      />
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500">
-                    Budget Estimate
-                  </label>
-                  <select
-                    value={budgetLabel}
-                    onChange={(e) => setBudgetLabel(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                        Budget Estimate
+                      </Label>
+                      <Select
+                        value={budgetLabel}
+                        onValueChange={(v) => v && setBudgetLabel(v)}
+                      >
+                        <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                          <SelectValue>{budgetLabel}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Free" className="text-xs">
+                            Free
+                          </SelectItem>
+                          <SelectItem value="~₹100" className="text-xs">
+                            ~₹100
+                          </SelectItem>
+                          <SelectItem value="~₹250" className="text-xs">
+                            ~₹250
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                        Crew Lock
+                      </Label>
+                      <Select
+                        value={String(minCrew)}
+                        onValueChange={(v) => v && setMinCrew(Number(v))}
+                      >
+                        <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                          <SelectValue>{`Confirm at ${minCrew}+ going`}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="2" className="text-xs">
+                            Confirm at 2+ going
+                          </SelectItem>
+                          <SelectItem value="3" className="text-xs">
+                            Confirm at 3+ going
+                          </SelectItem>
+                          <SelectItem value="4" className="text-xs">
+                            Confirm at 4+ going
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="h-10 w-full rounded-xl bg-[#0F7A6C] text-xs font-bold text-white hover:bg-[#0c6559]"
                   >
-                    <option value="Free">Free</option>
-                    <option value="~₹100">~₹100</option>
-                    <option value="~₹250">~₹250</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500">
-                    Crew Lock
-                  </label>
-                  <select
-                    value={minCrew}
-                    onChange={(e) => setMinCrew(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
-                  >
-                    <option value={2}>Confirm at 2+ going</option>
-                    <option value={3}>Confirm at 3+ going</option>
-                    <option value={4}>Confirm at 4+ going</option>
-                  </select>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-[#0F7A6C] py-3 text-xs font-bold text-white hover:bg-[#0c6559]"
-              >
-                Create Plan Card
-              </button>
-            </form>
+                    Create Plan Card
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
           )}
 
           {plans.map((plan) => {
@@ -297,82 +353,83 @@ export function PlansTab({
             const showingWhatsapp = previewWhatsappId === plan.id;
 
             return (
-              <article
-                key={plan.id}
-                className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              <Card key={plan.id} className="rounded-3xl py-0 shadow-xs">
+                <CardContent className="p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge
+                      variant="secondary"
+                      className={`h-6 gap-1.5 px-2.5 text-[11px] font-bold ${
+                        isConfirmed
+                          ? 'bg-[#0F7A6C]/12 text-[#0B6156]'
+                          : 'bg-[#D9561F]/12 text-[#B24112]'
+                      }`}
+                    >
+                      {isConfirmed ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <Lock className="h-3.5 w-3.5" />
+                      )}
+                      {isConfirmed
+                        ? `Plan on · ${inReplies.length}/${plan.minCrew} going`
+                        : `Waiting for ${plan.minCrew - inReplies.length} more (${inReplies.length}/${plan.minCrew})`}
+                    </Badge>
+                    <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                      #{plan.shareCode}
+                    </span>
+                  </div>
+
+                  <Progress
+                    value={pct}
+                    className={`mt-2.5 *:data-[slot=progress-track]:h-1.5 ${
                       isConfirmed
-                        ? 'bg-[#0F7A6C]/12 text-[#0B6156]'
-                        : 'bg-[#D9561F]/12 text-[#B24112]'
+                        ? '[&_[data-slot=progress-indicator]]:bg-[#0F7A6C]'
+                        : '[&_[data-slot=progress-indicator]]:bg-[#D9561F]'
                     }`}
-                  >
-                    {isConfirmed ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    ) : (
-                      <Lock className="h-3.5 w-3.5" />
-                    )}
-                    {isConfirmed
-                      ? `Plan on · ${inReplies.length}/${plan.minCrew} going`
-                      : `Waiting for ${plan.minCrew - inReplies.length} more (${inReplies.length}/${plan.minCrew})`}
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold text-slate-400">
-                    #{plan.shareCode}
-                  </span>
-                </div>
-
-                {/* Progress bar */}
-                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      isConfirmed ? 'bg-[#0F7A6C]' : 'bg-[#D9561F]'
-                    }`}
-                    style={{ width: `${pct}%` }}
                   />
-                </div>
 
-                <h3 className="mt-3 text-base font-extrabold text-[#18172B]">
-                  {plan.title}
-                </h3>
+                  <h3 className="mt-3 text-base font-extrabold text-foreground">
+                    {plan.title}
+                  </h3>
 
-                <button
-                  type="button"
-                  disabled={!plan.placeId}
-                  onClick={() => plan.placeId && onJumpToPlace(plan.placeId)}
-                  className="mt-1 flex items-center gap-1.5 text-left text-xs font-semibold text-[#2E2A5B] hover:underline"
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#D9561F]" />
-                  <span>
-                    {plan.placeTitle} · {plan.areaName}
-                  </span>
-                </button>
-
-                <div className="mt-3 grid grid-cols-2 gap-3 border-y border-slate-100 py-3 text-xs">
-                  <div>
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Meet point
+                  <button
+                    type="button"
+                    disabled={!plan.placeId}
+                    onClick={() => plan.placeId && onJumpToPlace(plan.placeId)}
+                    className="mt-1 flex items-center gap-1.5 text-left text-xs font-semibold text-primary hover:underline"
+                  >
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#D9561F]" />
+                    <span>
+                      {plan.placeTitle} · {plan.areaName}
                     </span>
-                    <span className="font-semibold text-[#18172B]">
-                      {plan.meetPoint}
-                    </span>
+                  </button>
+
+                  <Separator className="my-3" />
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Meet point
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {plan.meetPoint}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Time &amp; Budget
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                        <Clock className="h-3.5 w-3.5 text-[#0F7A6C]" />
+                        {plan.meetTimeLabel} · {plan.budgetLabel}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Time &amp; Budget
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#18172B]">
-                      <Clock className="h-3.5 w-3.5 text-[#0F7A6C]" />
-                      {plan.meetTimeLabel} · {plan.budgetLabel}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Avatar Stack & Friend Status */}
-                <div className="mt-3 flex items-center justify-between gap-2">
+                  <Separator className="my-3" />
+
+                  {/* Shadcn AvatarGroup */}
                   <div className="flex items-center gap-2.5">
-                    <div className="flex -space-x-2">
+                    <AvatarGroup>
                       {plan.replies.map((rep) => {
                         const initials = rep.userName
                           .replace(' (You)', '')
@@ -382,62 +439,66 @@ export function PlansTab({
                           .join('')
                           .toUpperCase();
                         return (
-                          <span
-                            key={rep.id}
-                            title={`${rep.userName}: ${rep.status}`}
-                            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[10px] font-bold text-white ${
-                              rep.status === 'in'
-                                ? 'bg-[#0F7A6C]'
-                                : rep.status === 'maybe'
-                                  ? 'bg-amber-500'
-                                  : 'bg-slate-400'
-                            }`}
-                          >
-                            {initials}
-                          </span>
+                          <Avatar key={rep.id} size="sm">
+                            <AvatarFallback
+                              className={`text-[10px] font-bold text-white ${
+                                rep.status === 'in'
+                                  ? 'bg-[#0F7A6C]'
+                                  : rep.status === 'maybe'
+                                    ? 'bg-amber-500'
+                                    : 'bg-slate-400'
+                              }`}
+                            >
+                              {initials}
+                            </AvatarFallback>
+                          </Avatar>
                         );
                       })}
-                    </div>
-                    <span className="text-xs font-medium text-slate-600">
+                    </AvatarGroup>
+                    <span className="text-xs font-medium text-muted-foreground">
                       {inReplies.length} going
                       {maybeReplies.length > 0
                         ? `, ${maybeReplies.length} maybe`
                         : ''}
                     </span>
                   </div>
-                </div>
 
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {plan.replies.map((rep) => (
-                    <span
-                      key={rep.id}
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        rep.status === 'in'
-                          ? 'bg-slate-100 text-[#18172B]'
-                          : rep.status === 'maybe'
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {plan.replies.map((rep) => (
+                      <Badge
+                        key={rep.id}
+                        variant="secondary"
+                        className={`text-[11px] font-semibold ${
+                          rep.status === 'maybe'
                             ? 'bg-amber-50 text-amber-900'
-                            : 'bg-slate-100 text-slate-400 line-through'
-                      }`}
-                    >
-                      {rep.userName}
-                      {rep.noteChip && rep.status !== 'out'
-                        ? ` · ${rep.noteChip}`
-                        : ''}
-                    </span>
-                  ))}
-                </div>
+                            : rep.status === 'out'
+                              ? 'text-muted-foreground line-through'
+                              : ''
+                        }`}
+                      >
+                        {rep.userName}
+                        {rep.noteChip && rep.status !== 'out'
+                          ? ` · ${rep.noteChip}`
+                          : ''}
+                      </Badge>
+                    ))}
+                  </div>
 
-                {/* RSVP Controls */}
-                <div className="mt-3.5 border-t border-slate-100 pt-3">
+                  <Separator className="my-3" />
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-slate-500">
+                    <span className="text-[11px] font-semibold text-muted-foreground">
                       Your RSVP
                     </span>
                     <div className="flex gap-1">
                       {NOTE_CHIPS.map((chip) => (
-                        <button
+                        <Button
                           key={chip}
                           type="button"
+                          size="xs"
+                          variant={
+                            currentNote === chip ? 'default' : 'secondary'
+                          }
                           onClick={() => {
                             setSelectedNoteChip((prev) => ({
                               ...prev,
@@ -447,14 +508,10 @@ export function PlansTab({
                               onUpdateMyReply(plan.id, myReply.status, chip);
                             }
                           }}
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
-                            currentNote === chip
-                              ? 'bg-[#2E2A5B] text-white'
-                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                          }`}
+                          className="rounded-full px-2.5 text-[10px] font-semibold"
                         >
                           {chip}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -465,78 +522,80 @@ export function PlansTab({
                         {
                           status: 'in',
                           label: 'In',
-                          activeCls: 'bg-[#0F7A6C] text-white',
+                          activeCls:
+                            'bg-[#0F7A6C] text-white hover:bg-[#0c6559]',
                         },
                         {
                           status: 'maybe',
                           label: 'Maybe',
-                          activeCls: 'bg-amber-500 text-white',
+                          activeCls:
+                            'bg-amber-500 text-white hover:bg-amber-600',
                         },
                         {
                           status: 'out',
                           label: 'Out',
-                          activeCls: 'bg-slate-600 text-white',
+                          activeCls:
+                            'bg-slate-600 text-white hover:bg-slate-700',
                         },
                       ] as const
                     ).map((opt) => {
                       const active = myReply?.status === opt.status;
                       return (
-                        <button
+                        <Button
                           key={opt.status}
                           type="button"
+                          variant={active ? 'default' : 'secondary'}
                           onClick={() =>
                             onUpdateMyReply(plan.id, opt.status, currentNote)
                           }
-                          className={`rounded-xl py-2 text-xs font-bold transition ${
-                            active
-                              ? opt.activeCls
-                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          className={`h-9 rounded-xl text-xs font-bold ${
+                            active ? opt.activeCls : ''
                           }`}
                         >
                           {opt.label}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
-                </div>
 
-                {/* WhatsApp Actions */}
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyInvite(plan)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#18172B] py-2.5 text-xs font-bold text-white transition hover:bg-[#2E2A5B]"
-                  >
-                    {isCopied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-300" />
-                        <span>Copied for WhatsApp</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Copy WhatsApp Invite</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPreviewWhatsappId(showingWhatsapp ? null : plan.id)
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-[#0B6156] hover:bg-slate-50"
-                  >
-                    <MessageSquareShare className="h-3.5 w-3.5" />
-                    <span>Preview</span>
-                  </button>
-                </div>
+                  <div className="mt-3 flex gap-2">
+                    <Button
+                      type="button"
+                      onClick={() => void handleCopyInvite(plan)}
+                      className="h-9 flex-1 rounded-xl text-xs font-bold"
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-300" />
+                          <span>Copied for WhatsApp</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy WhatsApp Invite</span>
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        setPreviewWhatsappId(showingWhatsapp ? null : plan.id)
+                      }
+                      className="h-9 rounded-xl px-3.5 text-xs font-semibold text-[#0B6156]"
+                    >
+                      <MessageSquareShare className="h-3.5 w-3.5" />
+                      <span>Preview</span>
+                    </Button>
+                  </div>
 
-                {showingWhatsapp && (
-                  <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-emerald-200 bg-[#E7FCEB] p-3.5 font-sans text-xs leading-relaxed text-emerald-950">
-                    {buildWhatsAppMessage(plan)}
-                  </pre>
-                )}
-              </article>
+                  {showingWhatsapp && (
+                    <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-emerald-200 bg-[#E7FCEB] p-3.5 font-sans text-xs leading-relaxed text-emerald-950">
+                      {buildWhatsAppMessage(plan)}
+                    </pre>
+                  )}
+                </CardContent>
+              </Card>
             );
           })}
         </div>
