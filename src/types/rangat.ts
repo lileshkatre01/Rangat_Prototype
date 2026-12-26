@@ -20,7 +20,27 @@ export type CrowdLevel = 'Quiet' | 'Lively' | 'Packed';
 export type VibeMood = 'Chill' | 'Energetic' | 'Student Crowd' | 'Family-Friendly';
 export type WaitTag = 'Free Entry' | 'No Wait' | '15m Queue' | 'Ticketed';
 
-export type NavTab = 'map' | 'feed' | 'add' | 'plans' | 'me';
+export type NavTab = 'map' | 'feed' | 'add' | 'plans' | 'community' | 'me';
+
+export type CommunityRadiusM = 500 | 1000 | 2000 | 5000;
+
+export interface CommunityBroadcast {
+  id: string;
+  spotId: string;
+  title: string;
+  organizerName: string;
+  areaName: string;
+  coordinates: LngLat;
+  menuNote: string;
+  notifyRadiusM: CommunityRadiusM;
+  servingStatus: 'serving' | 'ending_soon';
+  timingLabel: string;
+  imageUrl: string;
+  fallbackImageUrl: string;
+  minutesAgo: number;
+  notifiedCount: number;
+  isSampleData: true;
+}
 
 export interface DiscoveryItem {
   id: string;
@@ -46,6 +66,7 @@ export interface DiscoveryItem {
   verified: boolean;
   hasFestivalGuide?: boolean;
   festivalId?: string;
+  notifyRadiusM?: CommunityRadiusM;
   isSampleData: boolean;
 }
 

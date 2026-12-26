@@ -1,5 +1,6 @@
 import type {
   Category,
+  CommunityBroadcast,
   DiscoveryItem,
   LngLat,
   MomentItem,
@@ -8,6 +9,7 @@ import type {
   TimeLens,
 } from '../types/rangat';
 import { haversineDistanceMeters } from '../utils/geo';
+import { COMMUNITY_SAMPLE_BROADCASTS } from './communitySeed';
 import {
   NAGPUR_SAMPLE_ITEMS,
   NAGPUR_SAMPLE_MOMENTS,
@@ -44,6 +46,7 @@ const STORAGE_MOMENTS_KEY = 'rangat_proto_moments_v4';
 const STORAGE_CHEERED_KEY = 'rangat_proto_cheered_ids_v1';
 const STORAGE_PLANS_KEY = 'rangat_proto_plans_v1';
 const STORAGE_CHECKEDIN_KEY = 'rangat_proto_checkedin_ids_v1';
+const STORAGE_COMMUNITY_KEY = 'rangat_proto_community_v1';
 
 export class DemoRangatRepository implements RangatRepository {
   private readonly seedItems: DiscoveryItem[];
@@ -187,6 +190,20 @@ export function persistCheckedInIds(ids: string[]): void {
   safeWriteJson(STORAGE_CHECKEDIN_KEY, ids);
 }
 
+export function loadCommunityBroadcasts(): CommunityBroadcast[] {
+  const parsed = safeReadJson<unknown>(
+    STORAGE_COMMUNITY_KEY,
+    COMMUNITY_SAMPLE_BROADCASTS,
+  );
+  return Array.isArray(parsed)
+    ? (parsed as CommunityBroadcast[])
+    : COMMUNITY_SAMPLE_BROADCASTS;
+}
+
+export function persistCommunityBroadcasts(list: CommunityBroadcast[]): void {
+  safeWriteJson(STORAGE_COMMUNITY_KEY, list);
+}
+
 export function resetAllDemoStorage(): void {
   try {
     window.localStorage.removeItem(STORAGE_SAVED_KEY);
@@ -195,6 +212,7 @@ export function resetAllDemoStorage(): void {
     window.localStorage.removeItem(STORAGE_CHEERED_KEY);
     window.localStorage.removeItem(STORAGE_PLANS_KEY);
     window.localStorage.removeItem(STORAGE_CHECKEDIN_KEY);
+    window.localStorage.removeItem(STORAGE_COMMUNITY_KEY);
   } catch {
     // Ignore storage restriction errors.
   }

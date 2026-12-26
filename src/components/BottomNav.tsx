@@ -1,4 +1,5 @@
 import {
+  BellRing,
   CalendarCheck2,
   Compass,
   Flame,
@@ -10,6 +11,7 @@ import type { NavTab } from '../types/rangat';
 interface BottomNavProps {
   activeTab: NavTab;
   savedCount: number;
+  communityAlertCount?: number;
   onChangeTab: (tab: NavTab) => void;
 }
 
@@ -18,18 +20,20 @@ const TABS: { id: NavTab; label: string; icon: typeof Compass }[] = [
   { id: 'feed', label: 'Feed', icon: Flame },
   { id: 'add', label: 'Add', icon: PlusCircle },
   { id: 'plans', label: 'Plans', icon: CalendarCheck2 },
+  { id: 'community', label: 'Community', icon: BellRing },
   { id: 'me', label: 'Me', icon: User },
 ];
 
 export function BottomNav({
   activeTab,
   savedCount,
+  communityAlertCount = 0,
   onChangeTab,
 }: BottomNavProps) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="z-30 grid h-16 shrink-0 grid-cols-5 border-t border-slate-200 bg-white px-1"
+      className="z-30 grid h-16 shrink-0 grid-cols-6 border-t border-slate-200 bg-white px-0.5"
     >
       {TABS.map((tab) => {
         const Icon = tab.icon;
@@ -39,14 +43,14 @@ export function BottomNav({
             key={tab.id}
             type="button"
             onClick={() => onChangeTab(tab.id)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold tracking-tight transition ${
               isActive
                 ? 'text-[#2E2A5B]'
                 : 'text-slate-500 hover:text-[#2E2A5B]'
             }`}
           >
             {isActive && (
-              <span className="absolute top-0 h-0.5 w-8 rounded-b-full bg-[#D9561F]" />
+              <span className="absolute top-0 h-0.5 w-7 rounded-b-full bg-[#D9561F]" />
             )}
             <span className="relative">
               <Icon
@@ -59,8 +63,13 @@ export function BottomNav({
                   {savedCount}
                 </span>
               )}
+              {tab.id === 'community' && communityAlertCount > 0 && (
+                <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D9561F] px-1 text-[9px] font-bold text-white">
+                  {communityAlertCount}
+                </span>
+              )}
             </span>
-            <span>{tab.label}</span>
+            <span className="truncate max-w-full px-0.5">{tab.label}</span>
           </button>
         );
       })}

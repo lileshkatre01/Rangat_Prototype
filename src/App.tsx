@@ -12,6 +12,7 @@ import {
 import { AddTab } from './components/AddTab';
 import { BottomNav } from './components/BottomNav';
 import { CATEGORY_META } from './components/CategoryMeta';
+import { CommunityTab } from './components/CommunityTab';
 import { FeedTab } from './components/FeedTab';
 import { FestivalGuideView } from './components/FestivalGuideView';
 import { MapFiltersBar } from './components/MapFiltersBar';
@@ -23,6 +24,10 @@ import { PlaceDetailSheet } from './components/PlaceDetailSheet';
 import { PlansTab } from './components/PlansTab';
 import { SmartImage } from './components/SmartImage';
 import {
+  COMMUNITY_SAMPLE_BROADCASTS,
+  broadcastToDiscoveryItem,
+} from './data/communitySeed';
+import {
   NAGPUR_ANCHORS,
   NAGPUR_SAMPLE_ITEMS,
   NAGPUR_SAMPLE_MOMENTS,
@@ -32,12 +37,14 @@ import {
   demoRepository,
   loadCheckedInIds,
   loadCheeredIds,
+  loadCommunityBroadcasts,
   loadCustomSpots,
   loadMoments,
   loadPlans,
   loadSavedItemIds,
   persistCheckedInIds,
   persistCheeredIds,
+  persistCommunityBroadcasts,
   persistCustomSpots,
   persistMoments,
   persistPlans,
@@ -47,6 +54,7 @@ import {
 } from './data/repository';
 import type {
   Category,
+  CommunityBroadcast,
   DiscoveryItem,
   LngLat,
   ModerationCase,
@@ -57,7 +65,11 @@ import type {
   RadiusKm,
   TimeLens,
 } from './types/rangat';
-import { formatDistance, formatFreshness } from './utils/geo';
+import {
+  formatDistance,
+  formatFreshness,
+  haversineDistanceMeters,
+} from './utils/geo';
 
 function useIsDesktopViewport(): boolean {
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -107,6 +119,9 @@ export function App() {
     loadCheeredIds(),
   );
   const [plans, setPlans] = useState<PlanItem[]>(() => loadPlans());
+  const [communityBroadcasts, setCommunityBroadcasts] = useState<
+    CommunityBroadcast[]
+  >(() => loadCommunityBroadcasts());
   const [preselectedPlanSpotId, setPreselectedPlanSpotId] = useState<
     string | null
   >(null);
@@ -135,9 +150,19 @@ export function App() {
   } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const communitySpots = useMemo(
+    () => communityBroadcasts.map(broadcastToDiscoveryItem),
+    [communityBroadcasts],
+  );
+
+  const combinedCustomSpots = useMemo(
+    () => [...customSpots, ...communitySpots],
+    [customSpots, communitySpots],
+  );
+
   const allSpots = useMemo(
-    () => [...customSpots, ...NAGPUR_SAMPLE_ITEMS],
-    [customSpots],
+    () => [...combinedCustomSpots, ...NAGPUR_SAMPLE_ITEMS],
+    [combinedCustomSpots],
   );
 
   const activeAnchor = useMemo(() => {
@@ -152,6 +177,16 @@ export function App() {
     return NAGPUR_ANCHORS.find((a) => a.id === anchorId) ?? NAGPUR_ANCHORS[0];
   }, [anchorId, gpsCoords]);
 
+  const communityAlertsInRadius = useMemo(
+    () =>
+      communityBroadcasts.filter(
+        (b) =>
+          haversineDistanceMeters(activeAnchor.coordinates, b.coordinates) <=
+          b.notifyRadiusM,
+      ).length,
+    [communityBroadcasts, activeAnchor],
+  );
+
   useEffect(() => {
     let cancelled = false;
     void demoRepository
@@ -163,7 +198,7 @@ export function App() {
           radiusKm,
           anchor: activeAnchor.coordinates,
         },
-        customSpots,
+        combinedCustomSpots,
       )
       .then((nextResults) => {
         if (cancelled) return;
@@ -185,7 +220,7 @@ export function App() {
     radiusKm,
     activeAnchor,
     selectedId,
-    customSpots,
+    combinedCustomSpots,
   ]);
 
   useEffect(() => {
@@ -481,9 +516,35 @@ export function App() {
     });
   };
 
+  const handlePublishBroadcast = (broadcast: CommunityBroadcast) => {
+    setCommunityBroadcasts((prev) => {
+      const next = [broadcast, ...prev];
+      persistCommunityBroadcasts(next);
+      return next;
+    });
+    const dist = haversineDistanceMeters(
+      activeAnchor.coordinates,
+      broadcast.coordinates,
+    );
+    const radiusLabel =
+      broadcast.notifyRadiusM >= 1000
+        ? `${broadcast.notifyRadiusM / 1000} km`
+        : `${broadcast.notifyRadiusM} m`;
+    if (dist <= broadcast.notifyRadiusM) {
+      setToastMessage(
+        `Notification triggered! "${broadcast.title}" is within ${radiusLabel} of ${activeAnchor.label}.`,
+      );
+    } else {
+      setToastMessage(
+        `Mahaprasad card posted — alerting users within ${radiusLabel} of ${broadcast.areaName}.`,
+      );
+    }
+  };
+
   const handleResetDemo = () => {
     resetAllDemoStorage();
     setCustomSpots([]);
+    setCommunityBroadcasts(COMMUNITY_SAMPLE_BROADCASTS);
     setMoments(NAGPUR_SAMPLE_MOMENTS);
     setPlans(NAGPUR_SAMPLE_PLANS);
     setSavedIds(['ngp-futala-chaupati', 'ngp-shobha-yatra']);
@@ -526,6 +587,7 @@ export function App() {
                 { id: 'feed', label: 'Moments' },
                 { id: 'add', label: 'Add' },
                 { id: 'plans', label: 'Plans' },
+                { id: 'community', label: 'Community' },
                 { id: 'me', label: 'Passport' },
               ] as const
             ).map((item) => {
@@ -538,13 +600,24 @@ export function App() {
                     setFestivalGuide({ open: false });
                     setActiveTab(item.id);
                   }}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     isActive
                       ? 'bg-[#2E2A5B] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-[#18172B]'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.id === 'community' && communityAlertsInRadius > 0 && (
+                    <span
+                      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
+                        isActive
+                          ? 'bg-[#D9561F] text-white'
+                          : 'bg-[#D9561F]/15 text-[#B24112]'
+                      }`}
+                    >
+                      {communityAlertsInRadius}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -603,6 +676,14 @@ export function App() {
             radiusKm={radiusKm}
             selectedId={selectedId}
             hoveredId={hoveredId}
+            selectedAlertCircle={
+              selectedResult?.item.notifyRadiusM
+                ? {
+                    coordinates: selectedResult.item.coordinates,
+                    radiusM: selectedResult.item.notifyRadiusM,
+                  }
+                : null
+            }
             leftPaddingPx={showExploreMap && sidebarOpen ? 420 : 20}
             topPaddingPx={76}
             bottomPaddingPx={16}
@@ -799,6 +880,16 @@ export function App() {
                   setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
                 }
               />
+            ) : activeTab === 'community' ? (
+              <CommunityTab
+                broadcasts={communityBroadcasts}
+                anchorId={anchorId}
+                anchorCoordinates={activeAnchor.coordinates}
+                anchorLabel={activeAnchor.label}
+                onSelectAnchor={handleSelectAnchor}
+                onPublishBroadcast={handlePublishBroadcast}
+                onViewOnMap={handleJumpToPlaceById}
+              />
             ) : (
               <MeTab
                 spots={allSpots}
@@ -868,6 +959,14 @@ export function App() {
                   radiusKm={radiusKm}
                   selectedId={selectedId}
                   hoveredId={hoveredId}
+                  selectedAlertCircle={
+                    selectedResult?.item.notifyRadiusM
+                      ? {
+                          coordinates: selectedResult.item.coordinates,
+                          radiusM: selectedResult.item.notifyRadiusM,
+                        }
+                      : null
+                  }
                   leftPaddingPx={12}
                   topPaddingPx={180}
                   bottomPaddingPx={70}
@@ -969,6 +1068,18 @@ export function App() {
               />
             )}
 
+            {activeTab === 'community' && (
+              <CommunityTab
+                broadcasts={communityBroadcasts}
+                anchorId={anchorId}
+                anchorCoordinates={activeAnchor.coordinates}
+                anchorLabel={activeAnchor.label}
+                onSelectAnchor={handleSelectAnchor}
+                onPublishBroadcast={handlePublishBroadcast}
+                onViewOnMap={handleJumpToPlaceById}
+              />
+            )}
+
             {activeTab === 'me' && (
               <MeTab
                 spots={allSpots}
@@ -1005,6 +1116,7 @@ export function App() {
         <BottomNav
           activeTab={activeTab}
           savedCount={savedIds.length}
+          communityAlertCount={communityAlertsInRadius}
           onChangeTab={(tab) => {
             setFestivalGuide({ open: false });
             setActiveTab(tab);

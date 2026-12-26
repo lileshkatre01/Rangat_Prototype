@@ -20,6 +20,7 @@ People discover what is happening nearby **today**, decide effortlessly with fri
 3. **"Should I Go?" Vibe Chips (No Comment Threads in v1):** Replace toxic/unmoderated comments with 3 structured tags: Crowd (`Quiet / Lively / Packed`), Vibe (`Chill / Energetic / Student / Family`), Entry (`Free / No Wait / 15m Queue`).
 4. **Nagpur Passport Stamps (Anti-Vanity Social):** No follower counts. Reward visiting free local heritage, street food, and community events with illustrated local stamps and monthly challenges.
 5. **Festival Safe Corridor + Metro + Offline Resilience:** Live route line, **nearest Nagpur Metro stations**, drinking water / washrooms / exits / parking / medical pins, trilingual **English / मराठी / हिन्दी** 60-second Story Cards, `Call 112`, and local offline caching for congested festival zones.
+6. **Community Broadcasts & Radius Alerts (e.g., Mahaprasad Bhandara):** Organisers/volunteers at community kitchens, bhandaras, or hydration seva snap a photo of the meal/menu (e.g., *fried rice, curry, prasad*), drop a map pin, and set a **custom notification radius** (`500 m – 5 km`) so nearby users inside that radius receive an instant alert.
 
 ---
 

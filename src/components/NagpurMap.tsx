@@ -15,6 +15,7 @@ interface NagpurMapProps {
   radiusKm: RadiusKm;
   selectedId: string | null;
   hoveredId: string | null;
+  selectedAlertCircle?: { coordinates: LngLat; radiusM: number } | null;
   leftPaddingPx: number;
   topPaddingPx: number;
   bottomPaddingPx: number;
@@ -92,6 +93,7 @@ export function NagpurMap({
   radiusKm,
   selectedId,
   hoveredId,
+  selectedAlertCircle = null,
   leftPaddingPx,
   topPaddingPx,
   bottomPaddingPx,
@@ -115,6 +117,7 @@ export function NagpurMap({
     radiusKm,
     selectedId,
     hoveredId,
+    selectedAlertCircle,
     onSelectItem,
     onHoverItem,
   });
@@ -124,6 +127,7 @@ export function NagpurMap({
     radiusKm,
     selectedId,
     hoveredId,
+    selectedAlertCircle,
     onSelectItem,
     onHoverItem,
   };
@@ -134,8 +138,13 @@ export function NagpurMap({
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
 
-    const { results: r, anchor: a, radiusKm: rad, selectedId: sel } =
-      latestPropsRef.current;
+    const {
+      results: r,
+      anchor: a,
+      radiusKm: rad,
+      selectedId: sel,
+      selectedAlertCircle: alertCircle,
+    } = latestPropsRef.current;
 
     const itemsSource = map.getSource('rangat-items') as
       | maplibregl.GeoJSONSource
@@ -154,6 +163,20 @@ export function NagpurMap({
           : { type: 'FeatureCollection', features: [] },
       );
     }
+
+    const alertSource = map.getSource('rangat-alert-radius') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (alertSource) {
+      alertSource.setData(
+        alertCircle
+          ? buildRadiusCircleGeoJSON(
+              alertCircle.coordinates,
+              alertCircle.radiusM / 1000,
+            )
+          : { type: 'FeatureCollection', features: [] },
+      );
+    }
   };
 
   const installLayers = (map: maplibregl.Map) => {
@@ -163,8 +186,13 @@ export function NagpurMap({
       return;
     }
 
-    const { results: r, anchor: a, radiusKm: rad, selectedId: sel } =
-      latestPropsRef.current;
+    const {
+      results: r,
+      anchor: a,
+      radiusKm: rad,
+      selectedId: sel,
+      selectedAlertCircle: alertCircle,
+    } = latestPropsRef.current;
 
     map.addSource('rangat-radius', {
       type: 'geojson',
@@ -192,6 +220,37 @@ export function NagpurMap({
         'line-color': '#0F7A6C',
         'line-width': 2,
         'line-dasharray': [4, 3],
+      },
+    });
+
+    map.addSource('rangat-alert-radius', {
+      type: 'geojson',
+      data: alertCircle
+        ? buildRadiusCircleGeoJSON(
+            alertCircle.coordinates,
+            alertCircle.radiusM / 1000,
+          )
+        : { type: 'FeatureCollection', features: [] },
+    });
+
+    map.addLayer({
+      id: 'rangat-alert-fill',
+      type: 'fill',
+      source: 'rangat-alert-radius',
+      paint: {
+        'fill-color': '#D9561F',
+        'fill-opacity': 0.12,
+      },
+    });
+
+    map.addLayer({
+      id: 'rangat-alert-line',
+      type: 'line',
+      source: 'rangat-alert-radius',
+      paint: {
+        'line-color': '#D9561F',
+        'line-width': 2,
+        'line-dasharray': [3, 2],
       },
     });
 
@@ -475,7 +534,15 @@ export function NagpurMap({
 
       pinMarkersRef.current.set(item.id, marker);
     });
-  }, [results, anchor, radiusKm, selectedId, hoveredId, showPillPins]);
+  }, [
+    results,
+    anchor,
+    radiusKm,
+    selectedId,
+    hoveredId,
+    selectedAlertCircle,
+    showPillPins,
+  ]);
 
   useEffect(() => {
     const map = mapRef.current;
