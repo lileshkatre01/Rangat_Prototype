@@ -270,6 +270,7 @@ export function PlaceDetailSheet({
 
           <Button
             variant="outline"
+            nativeButton={false}
             className="h-10 rounded-xl text-xs font-bold"
             render={
               <a

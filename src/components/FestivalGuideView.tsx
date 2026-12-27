@@ -905,6 +905,7 @@ export function FestivalGuideView({
           <DialogFooter className="sm:justify-between">
             <Button
               variant="destructive"
+              nativeButton={false}
               className="flex-1 rounded-xl bg-red-600 text-xs font-bold text-white hover:bg-red-700"
               render={<a href="tel:112" />}
             >

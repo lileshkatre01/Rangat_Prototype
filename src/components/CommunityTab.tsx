@@ -378,6 +378,7 @@ export function CommunityTab({
                   <Button
                     size="xs"
                     variant="outline"
+                    nativeButton={false}
                     className="rounded-full px-3 text-[11px] font-bold"
                     render={
                       <a
@@ -478,7 +479,7 @@ export function CommunityTab({
                       </Label>
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
-                          type="button"
+                          nativeButton={false}
                           size="sm"
                           className="rounded-full px-3 text-xs font-bold"
                           render={<label className="cursor-pointer" />}
@@ -683,6 +684,7 @@ export function CommunityTab({
                     <Button
                       size="sm"
                       variant="outline"
+                      nativeButton={false}
                       className="rounded-xl text-[11px] font-bold"
                       render={
                         <a

@@ -345,7 +345,7 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                       <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <Button
-                            type="button"
+                            nativeButton={false}
                             size="sm"
                             className="rounded-full px-4 text-xs font-bold"
                             render={<label className="cursor-pointer" />}

@@ -14,6 +14,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -584,44 +585,48 @@ export function App() {
       title="Search Nagpur"
       description="Jump to any spot, Mahaprasad Bhandara, or Festival route"
     >
-      <CommandInput placeholder="Search Futala, Mahaprasad, Shobha Yatra, VNIT…" />
-      <CommandList>
-        <CommandEmpty>No Nagpur places found.</CommandEmpty>
-        <CommandGroup heading="Community & Mahaprasad">
-          {communityBroadcasts.map((b) => (
-            <CommandItem
-              key={b.id}
-              onSelect={() => {
-                setCommandOpen(false);
-                handleJumpToPlaceById(b.spotId);
-              }}
-            >
-              <MapPin className="h-4 w-4 text-[#D9561F]" />
-              <span>{b.title}</span>
-              <span className="ml-auto text-[11px] text-muted-foreground">
-                {b.areaName}
-              </span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandGroup heading="Nagpur Places & Events">
-          {NAGPUR_SAMPLE_ITEMS.map((item) => (
-            <CommandItem
-              key={item.id}
-              onSelect={() => {
-                setCommandOpen(false);
-                handleJumpToPlaceById(item.id);
-              }}
-            >
-              <MapPin className="h-4 w-4 text-primary" />
-              <span>{item.title}</span>
-              <span className="ml-auto text-[11px] text-muted-foreground">
-                {item.areaName}
-              </span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-      </CommandList>
+      <Command className="rounded-xl">
+        <CommandInput placeholder="Search Futala, Mahaprasad, Shobha Yatra, VNIT…" />
+        <CommandList>
+          <CommandEmpty>No Nagpur places found.</CommandEmpty>
+          <CommandGroup heading="Community & Mahaprasad">
+            {communityBroadcasts.map((b) => (
+              <CommandItem
+                key={b.id}
+                value={`${b.title} ${b.areaName} ${b.menuNote}`}
+                onSelect={() => {
+                  setCommandOpen(false);
+                  handleJumpToPlaceById(b.spotId);
+                }}
+              >
+                <MapPin className="h-4 w-4 text-[#D9561F]" />
+                <span>{b.title}</span>
+                <span className="ml-auto text-[11px] text-muted-foreground">
+                  {b.areaName}
+                </span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          <CommandGroup heading="Nagpur Places & Events">
+            {NAGPUR_SAMPLE_ITEMS.map((item) => (
+              <CommandItem
+                key={item.id}
+                value={`${item.title} ${item.areaName} ${item.category}`}
+                onSelect={() => {
+                  setCommandOpen(false);
+                  handleJumpToPlaceById(item.id);
+                }}
+              >
+                <MapPin className="h-4 w-4 text-primary" />
+                <span>{item.title}</span>
+                <span className="ml-auto text-[11px] text-muted-foreground">
+                  {item.areaName}
+                </span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </Command>
     </CommandDialog>
   );
 
@@ -636,16 +641,22 @@ export function App() {
         {commandPalette}
 
         {/* Top Floating App Bar */}
-        <header className="pointer-events-none absolute inset-x-4 top-3 z-30 flex items-center justify-between gap-2">
+        <header className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2">
           {/* Left Brand Pill */}
-          <div className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-card/95 py-1.5 pl-3.5 pr-4 shadow-md ring-1 ring-border backdrop-blur-md">
+          <div className="pointer-events-auto flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-card/95 px-3 shadow-md ring-1 ring-border backdrop-blur-md">
             <img
               src="./rangat-logo.png"
               alt="Rangat"
-              className="h-7 w-auto shrink-0 object-contain"
+              className="h-6 w-auto shrink-0 object-contain"
             />
-            <Separator orientation="vertical" className="h-4" />
-            <span className="text-xs font-semibold text-muted-foreground">
+            <Separator orientation="vertical" className="h-4 shrink-0" />
+            <Badge
+              variant="secondary"
+              className="h-5 px-2 text-[10px] font-bold 2xl:hidden"
+            >
+              Nagpur
+            </Badge>
+            <span className="hidden text-xs font-semibold text-muted-foreground 2xl:inline">
               Nagpur · Sample Data
             </span>
           </div>
@@ -653,7 +664,7 @@ export function App() {
           {/* Center Navigation Pill */}
           <nav
             aria-label="Primary navigation"
-            className="pointer-events-auto flex items-center gap-1 rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md"
+            className="pointer-events-auto flex h-10 min-w-0 shrink-0 items-center gap-0.5 rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md"
           >
             {(
               [
@@ -676,7 +687,7 @@ export function App() {
                     setFestivalGuide({ open: false });
                     setActiveTab(item.id);
                   }}
-                  className="rounded-full px-3.5 text-xs font-bold"
+                  className="shrink-0 whitespace-nowrap rounded-full px-2 text-xs font-bold xl:px-3"
                 >
                   <span>{item.label}</span>
                   {item.id === 'community' && communityAlertsInRadius > 0 && (
@@ -701,7 +712,7 @@ export function App() {
               onClick={() =>
                 setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
               }
-              className={`rounded-full px-3.5 text-xs font-bold ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-2 text-xs font-bold xl:px-3 ${
                 festivalGuide.open
                   ? 'bg-[#D9561F] text-white hover:bg-[#c24a18]'
                   : 'bg-[#D9561F]/10 text-[#B24112] hover:bg-[#D9561F]/18'
@@ -717,7 +728,7 @@ export function App() {
           </nav>
 
           {/* Right Utility Pill */}
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md">
+          <div className="pointer-events-auto flex h-10 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -726,12 +737,13 @@ export function App() {
                     size="sm"
                     variant="ghost"
                     onClick={() => setCommandOpen(true)}
-                    className="rounded-full px-2.5 text-xs font-semibold text-muted-foreground"
+                    aria-label="Quick Search Nagpur (Ctrl+K)"
+                    className="rounded-full px-2 text-xs font-semibold text-muted-foreground"
                   />
                 }
               >
                 <CommandIcon className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">Ctrl+K</span>
+                <span className="hidden 2xl:inline">Ctrl+K</span>
               </TooltipTrigger>
               <TooltipContent>Quick Search Nagpur (Ctrl+K)</TooltipContent>
             </Tooltip>
@@ -747,12 +759,13 @@ export function App() {
                       setReportTargetMoment(moments[0] ?? null);
                       setModerationModalOpen(true);
                     }}
-                    className="rounded-full px-2.5 text-xs font-semibold text-muted-foreground"
+                    aria-label="Moderation and Safety Queue"
+                    className="rounded-full px-2 text-xs font-semibold text-muted-foreground"
                   />
                 }
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[#0F7A6C]" />
-                <span className="hidden xl:inline">Safety</span>
+                <span className="hidden 2xl:inline">Safety</span>
               </TooltipTrigger>
               <TooltipContent>Moderation &amp; IT Rules Queue</TooltipContent>
             </Tooltip>
@@ -762,10 +775,11 @@ export function App() {
               size="sm"
               variant="secondary"
               onClick={() => setMobilePreview(true)}
-              className="rounded-full px-3 text-xs font-bold"
+              className="rounded-full px-2.5 text-xs font-bold xl:px-3"
             >
               <Smartphone className="h-3.5 w-3.5" />
-              <span>Mobile View</span>
+              <span className="hidden xl:inline">Mobile View</span>
+              <span className="xl:hidden">Mobile</span>
             </Button>
           </div>
         </header>
