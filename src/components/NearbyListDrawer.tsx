@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Clock, MapPin } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Clock, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,6 +13,8 @@ interface NearbyListDrawerProps {
   onToggleExpand: () => void;
   onSelectItem: (id: string) => void;
   anchorLabel: string;
+  checkedInIds?: string[];
+  onCheckIn?: (id: string) => void;
 }
 
 export function NearbyListDrawer({
@@ -21,6 +23,8 @@ export function NearbyListDrawer({
   onToggleExpand,
   onSelectItem,
   anchorLabel,
+  checkedInIds = [],
+  onCheckIn,
 }: NearbyListDrawerProps) {
   return (
     <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-20 sm:inset-x-3">
@@ -59,12 +63,20 @@ export function NearbyListDrawer({
                 results.map(({ item, distanceMeters }) => {
                   const meta = CATEGORY_META[item.category];
                   const { Icon } = meta;
+                  const checkedIn = checkedInIds.includes(item.id);
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       onClick={() => onSelectItem(item.id)}
-                      className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-muted/50"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectItem(item.id);
+                        }
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-muted/50"
                     >
                       <SmartImage
                         src={item.imageUrl}
@@ -96,17 +108,36 @@ export function NearbyListDrawer({
                           {item.areaName} · {item.crowd}
                         </p>
                       </div>
-                      <div className="shrink-0 text-right">
-                        <span className="block text-xs font-bold text-primary">
-                          {formatDistance(distanceMeters)}
-                        </span>
-                        <span className="text-[10px] font-medium text-muted-foreground">
-                          {item.priceInr && item.priceInr > 0
-                            ? `₹${item.priceInr}`
-                            : 'Free'}
-                        </span>
+                      <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                        <div>
+                          <span className="block text-xs font-bold text-primary">
+                            {formatDistance(distanceMeters)}
+                          </span>
+                          <span className="text-[10px] font-medium text-muted-foreground">
+                            {item.priceInr && item.priceInr > 0
+                              ? `₹${item.priceInr}`
+                              : 'Free'}
+                          </span>
+                        </div>
+                        {onCheckIn && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onCheckIn(item.id);
+                            }}
+                            className={`inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                              checkedIn
+                                ? 'border-[#0F7A6C]/40 bg-[#0F7A6C]/10 text-[#0B6156]'
+                                : 'border-border bg-white text-foreground hover:border-[#D9561F]/50 hover:text-[#D9561F]'
+                            }`}
+                          >
+                            {checkedIn && <Check className="h-2.5 w-2.5" />}
+                            <span>{checkedIn ? 'Checked' : 'Check In'}</span>
+                          </button>
+                        )}
                       </div>
-                    </button>
+                    </div>
                   );
                 })
               )}

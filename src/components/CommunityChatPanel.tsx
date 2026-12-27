@@ -7,6 +7,7 @@ import {
   Sparkles,
   Users,
   X,
+  Zap,
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +52,33 @@ const QUICK_REPLIES = [
   'Count me in! Start point?',
   'Bringing 2-wheeler from Sitabuldi.',
   'Tarri poha after?',
+];
+
+const QUICK_PLAN_PRESETS = [
+  {
+    chipLabel: '🏃 Tomorrow 6 AM · Futala 5K',
+    title: 'Sunrise 5K Loop · Futala Lake',
+    spotId: 'ngp-futala-chaupati',
+    fallbackPlace: 'Futala Lake & Chaupati (Futala)',
+    meetTimeLabel: 'Tomorrow · 6:00 AM',
+    chatIntro: 'Dropping a 1-tap sunrise 5K plan at Futala — tap Join Plan!',
+  },
+  {
+    chipLabel: '🍲 Bhandara Open Now',
+    title: 'Mahaprasad Bhandara Meetup',
+    spotId: 'comm-mahaprasad-mahal',
+    fallbackPlace: 'Mahal Seva Samiti Bhandara (Mahal)',
+    meetTimeLabel: 'Serving Now · Till 4 PM',
+    chatIntro: 'Bhandara is live right now in Mahal — who wants to go together?',
+  },
+  {
+    chipLabel: '☕ 8 AM Tarri Poha',
+    title: 'Post-Workout Tarri Poha Stop',
+    spotId: 'ngp-kp-tarri-poha',
+    fallbackPlace: 'Kasturchand Park (KP)',
+    meetTimeLabel: 'Sat · 8:00 AM',
+    chatIntro: 'Post-session tarri poha meetup — tap Join Plan!',
+  },
 ];
 
 export function CommunityChatPanel({
@@ -121,6 +149,28 @@ export function CommunityChatPanel({
     setDraftText('');
     setPlanTitle('');
     setPlanComposerOpen(false);
+  };
+
+  const handleQuickPlanPreset = (
+    preset: (typeof QUICK_PLAN_PRESETS)[number],
+  ) => {
+    const matched =
+      spots.find((s) => s.id === preset.spotId) ??
+      spots.find((s) =>
+        s.title.toLowerCase().includes(preset.title.split(' ')[0].toLowerCase()),
+      ) ??
+      spots[0];
+
+    onSendMessage(activeGroup.id, preset.chatIntro, {
+      title: preset.title,
+      spotId: matched?.id,
+      placeTitle: matched
+        ? `${matched.title} (${matched.areaName})`
+        : preset.fallbackPlace,
+      meetTimeLabel: preset.meetTimeLabel,
+      goingCount: 1,
+      userJoined: true,
+    });
   };
 
   return (
@@ -473,8 +523,25 @@ export function CommunityChatPanel({
           </div>
         )}
 
-        {/* Quick Reply Pills + Composer */}
+        {/* 1-Tap Plan Presets + Quick Reply Pills + Composer */}
         <div className="border-t border-border bg-card p-2.5">
+          <div className="no-scrollbar mb-1.5 flex items-center gap-1.5 overflow-x-auto">
+            <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-[#D9561F]">
+              <Zap className="h-3 w-3" />
+              1-Tap Plan:
+            </span>
+            {QUICK_PLAN_PRESETS.map((preset) => (
+              <button
+                key={preset.chipLabel}
+                type="button"
+                onClick={() => handleQuickPlanPreset(preset)}
+                className="shrink-0 rounded-full border border-[#D9561F]/30 bg-[#FFF5F0] px-2.5 py-0.5 text-[10px] font-semibold text-[#B24112] transition hover:bg-[#D9561F] hover:text-white"
+              >
+                {preset.chipLabel}
+              </button>
+            ))}
+          </div>
+
           <div className="no-scrollbar mb-2 flex gap-1.5 overflow-x-auto">
             {QUICK_REPLIES.map((reply) => (
               <button

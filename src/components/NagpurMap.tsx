@@ -3,7 +3,7 @@ import maplibregl from 'maplibre-gl';
 import { AlertTriangle, LocateFixed, Minus, Plus } from 'lucide-react';
 import type { DiscoveryResult } from '../data/repository';
 import { NAGPUR_BOUNDS, NAGPUR_CENTER } from '../data/nagpurSeed';
-import type { DiscoveryItem, LngLat, RadiusKm } from '../types/rangat';
+import type { Category, DiscoveryItem, LngLat, RadiusKm } from '../types/rangat';
 import { buildRadiusCircleGeoJSON, formatDistance } from '../utils/geo';
 import { CATEGORY_META } from './CategoryMeta';
 import { SmartImage } from './SmartImage';
@@ -15,6 +15,8 @@ interface NagpurMapProps {
   radiusKm: RadiusKm;
   selectedId: string | null;
   hoveredId: string | null;
+  savedIds?: string[];
+  checkedInIds?: string[];
   selectedAlertCircle?: { coordinates: LngLat; radiusM: number } | null;
   leftPaddingPx: number;
   topPaddingPx: number;
@@ -23,6 +25,48 @@ interface NagpurMapProps {
   onSelectItem: (id: string) => void;
   onHoverItem: (id: string | null) => void;
 }
+
+const PIN_PALETTE: Record<
+  Category,
+  { accent: string; gradient: string; tintBg: string; tintText: string }
+> = {
+  food: {
+    accent: '#D9561F',
+    gradient: 'linear-gradient(135deg, #FB923C 0%, #D9561F 100%)',
+    tintBg: '#FFF3EC',
+    tintText: '#9A3412',
+  },
+  sport: {
+    accent: '#0F7A6C',
+    gradient: 'linear-gradient(135deg, #34D399 0%, #0F7A6C 100%)',
+    tintBg: '#ECFDF5',
+    tintText: '#065F46',
+  },
+  concert: {
+    accent: '#B33A62',
+    gradient: 'linear-gradient(135deg, #F472B6 0%, #B33A62 100%)',
+    tintBg: '#FDF2F8',
+    tintText: '#9D174D',
+  },
+  culture: {
+    accent: '#C24D18',
+    gradient: 'linear-gradient(135deg, #FBBF24 0%, #C24D18 100%)',
+    tintBg: '#FFFBEB',
+    tintText: '#92400E',
+  },
+  event: {
+    accent: '#2E2A5B',
+    gradient: 'linear-gradient(135deg, #6366F1 0%, #2E2A5B 100%)',
+    tintBg: '#EEF2FF',
+    tintText: '#1E1B4B',
+  },
+  social: {
+    accent: '#4338CA',
+    gradient: 'linear-gradient(135deg, #818CF8 0%, #4338CA 100%)',
+    tintBg: '#F0F4FF',
+    tintText: '#312E81',
+  },
+};
 
 const DEFAULT_STYLE_URL =
   import.meta.env.VITE_MAP_STYLE_URL ||
@@ -50,16 +94,14 @@ const OSM_RASTER_FALLBACK: maplibregl.StyleSpecification = {
 };
 
 function shortPinLabel(item: DiscoveryItem): string {
-  const shortTitle = item.title
+  const cleaned = item.title
     .replace(' (Demo Route)', '')
     .replace(' (Preview)', '')
-    .split(' ')
-    .slice(0, 2)
-    .join(' ');
-  if (item.priceInr && item.priceInr > 0) {
-    return `${shortTitle} · ₹${item.priceInr}`;
-  }
-  return shortTitle;
+    .split('—')[0]
+    .split('(')[0]
+    .trim();
+  const words = cleaned.split(/\s+/).slice(0, 2).join(' ');
+  return words.length > 15 ? `${words.slice(0, 14)}…` : words;
 }
 
 function itemsToGeoJSON(
@@ -93,6 +135,8 @@ export function NagpurMap({
   radiusKm,
   selectedId,
   hoveredId,
+  savedIds = [],
+  checkedInIds = [],
   selectedAlertCircle = null,
   leftPaddingPx,
   topPaddingPx,
@@ -132,7 +176,7 @@ export function NagpurMap({
     onHoverItem,
   };
 
-  const showPillPins = zoomLevel >= 12.1 || results.length <= 7;
+  const showPillPins = zoomLevel >= 11.8 || results.length <= 10;
 
   const syncMapSources = () => {
     const map = mapRef.current;
@@ -317,6 +361,16 @@ export function NagpurMap({
     });
 
     readyRef.current = true;
+
+    const pillActive = map.getZoom() >= 11.8 || r.length <= 10;
+    const hideVal = pillActive ? 'none' : 'visible';
+    ['rangat-points', 'rangat-clusters', 'rangat-cluster-count'].forEach(
+      (layerId) => {
+        if (map.getLayer(layerId)) {
+          map.setLayoutProperty(layerId, 'visibility', hideVal);
+        }
+      },
+    );
   };
 
   useEffect(() => {
@@ -449,20 +503,21 @@ export function NagpurMap({
     });
   }, [leftPaddingPx, topPaddingPx, bottomPaddingPx]);
 
-  // Toggle WebGL point circles vs interactive DOM pill pins
+  // Toggle WebGL clusters/circles vs interactive photo & color pins
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    if (map.getLayer('rangat-points')) {
-      map.setLayoutProperty(
-        'rangat-points',
-        'visibility',
-        showPillPins ? 'none' : 'visible',
-      );
-    }
+    const vis = showPillPins ? 'none' : 'visible';
+    ['rangat-points', 'rangat-clusters', 'rangat-cluster-count'].forEach(
+      (layerId) => {
+        if (map.getLayer(layerId)) {
+          map.setLayoutProperty(layerId, 'visibility', vis);
+        }
+      },
+    );
   }, [showPillPins, zoomLevel]);
 
-  // Sync GeoJSON sources & custom interactive DOM pill pins
+  // Sync GeoJSON sources & interactive color-coded photo pins
   useEffect(() => {
     syncMapSources();
     anchorMarkerRef.current?.setLngLat(anchor);
@@ -470,52 +525,135 @@ export function NagpurMap({
     const map = mapRef.current;
     if (!map) return;
 
-    // Rebuild pill pins cleanly when showing pills
+    // Rebuild photo pins cleanly
     pinMarkersRef.current.forEach((m) => m.remove());
     pinMarkersRef.current.clear();
 
     if (!showPillPins) return;
 
     results.forEach(({ item }) => {
-      const meta = CATEGORY_META[item.category];
+      const palette = PIN_PALETTE[item.category];
       const isSelected = item.id === selectedId;
       const isHovered = item.id === hoveredId;
-      const isLive = item.timeBuckets.includes('now');
+      const isSaved = savedIds.includes(item.id);
+      const isCheckedIn = checkedInIds.includes(item.id);
+      const isMahaprasad = Boolean(item.notifyRadiusM);
+
+      const activeRingBackground = isSelected
+        ? '#1D1856'
+        : isHovered
+          ? '#D9561F'
+          : isSaved
+            ? 'linear-gradient(135deg, #F43F5E 0%, #E11D48 100%)'
+            : palette.gradient;
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.setAttribute('aria-label', item.title);
       btn.className = [
-        'group flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-md transition-all duration-150 cursor-pointer border',
+        'group relative flex flex-col items-center cursor-pointer transition-transform duration-150 focus:outline-none',
         isSelected
-          ? 'bg-[#2E2A5B] text-white border-[#2E2A5B] scale-110 z-30 shadow-xl'
+          ? 'scale-115 z-30'
           : isHovered
-            ? 'bg-[#D9561F] text-white border-[#D9561F] scale-110 z-20 shadow-lg'
-            : 'bg-white text-[#18172B] border-slate-200/90 hover:scale-105 hover:border-[#2E2A5B]/40',
+            ? 'scale-110 z-20'
+            : isSaved
+              ? 'z-10 hover:scale-105'
+              : 'hover:scale-105 hover:z-20',
       ].join(' ');
 
-      const dotWrap = document.createElement('span');
-      dotWrap.className = 'relative flex h-2.5 w-2.5 shrink-0';
-
-      if (isLive && !isSelected && !isHovered) {
-        const pulse = document.createElement('span');
-        pulse.className =
-          'absolute inline-flex h-full w-full rounded-full opacity-70 animate-ping';
-        pulse.style.backgroundColor = meta.colorHex;
-        dotWrap.appendChild(pulse);
+      // 1) Circular Photo Avatar Bubble with Category / Liked Ring
+      const avatarRing = document.createElement('span');
+      avatarRing.className =
+        'relative flex h-10 w-10 items-center justify-center rounded-full p-[2.5px] shadow-md';
+      avatarRing.style.background = activeRingBackground;
+      if (isSelected) {
+        avatarRing.style.boxShadow = '0 6px 18px rgba(29, 24, 86, 0.35)';
+      } else if (isSaved) {
+        avatarRing.style.boxShadow = '0 4px 12px rgba(225, 29, 72, 0.3)';
+      } else {
+        avatarRing.style.boxShadow = '0 3px 10px rgba(15, 23, 42, 0.2)';
       }
 
-      const dot = document.createElement('span');
-      dot.className = 'relative inline-flex h-2.5 w-2.5 rounded-full';
-      dot.style.backgroundColor =
-        isSelected || isHovered ? '#FFFFFF' : meta.colorHex;
-      dotWrap.appendChild(dot);
+      const photoFrame = document.createElement('span');
+      photoFrame.className =
+        'block h-full w-full overflow-hidden rounded-full border-[1.5px] border-white bg-slate-100';
 
-      const label = document.createElement('span');
-      label.className = 'whitespace-nowrap tracking-tight';
-      label.textContent = shortPinLabel(item);
+      const img = document.createElement('img');
+      img.src = item.imageUrl || item.fallbackImageUrl;
+      img.alt = item.title;
+      img.loading = 'eager';
+      img.referrerPolicy = 'no-referrer';
+      img.className = 'h-full w-full object-cover';
+      img.addEventListener('error', () => {
+        if (img.src !== item.fallbackImageUrl) {
+          img.src = item.fallbackImageUrl;
+        }
+      });
+      photoFrame.appendChild(img);
+      avatarRing.appendChild(photoFrame);
 
-      btn.append(dotWrap, label);
+      // Corner badge: Liked heart / Mahaprasad pulse / Checked-in tick
+      if (isSaved) {
+        const heart = document.createElement('span');
+        heart.className =
+          'absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-[#E11D48] text-[9px] leading-none text-white shadow-xs';
+        heart.textContent = '♥';
+        avatarRing.appendChild(heart);
+      } else if (isMahaprasad) {
+        const liveDotWrap = document.createElement('span');
+        liveDotWrap.className =
+          'absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center';
+        const ping = document.createElement('span');
+        ping.className =
+          'absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D9561F] opacity-75';
+        const core = document.createElement('span');
+        core.className =
+          'relative inline-flex h-2.5 w-2.5 rounded-full border border-white bg-[#D9561F]';
+        liveDotWrap.append(ping, core);
+        avatarRing.appendChild(liveDotWrap);
+      } else if (isCheckedIn) {
+        const tick = document.createElement('span');
+        tick.className =
+          'absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-[#0F7A6C] text-[9px] font-bold leading-none text-white shadow-xs';
+        tick.textContent = '✓';
+        avatarRing.appendChild(tick);
+      }
+
+      // 2) Category-Tinted Micro Pill Label
+      const pill = document.createElement('span');
+      pill.className =
+        '-mt-1.5 max-w-[106px] truncate rounded-full border px-2 py-[2px] text-[10px] font-bold leading-tight tracking-tight shadow-sm';
+      if (isSelected) {
+        pill.style.backgroundColor = '#1D1856';
+        pill.style.borderColor = '#FFFFFF';
+        pill.style.color = '#FFFFFF';
+      } else if (isHovered) {
+        pill.style.backgroundColor = '#D9561F';
+        pill.style.borderColor = '#FFFFFF';
+        pill.style.color = '#FFFFFF';
+      } else {
+        pill.style.backgroundColor = isSaved ? '#FFF1F2' : palette.tintBg;
+        pill.style.borderColor = isSaved ? '#FDA4AF' : `${palette.accent}55`;
+        pill.style.color = isSaved ? '#9F1239' : palette.tintText;
+      }
+      pill.textContent = shortPinLabel(item);
+
+      // 3) Colored Pin Pointer Tip anchoring cleanly to [lng, lat]
+      const pointer = document.createElement('span');
+      pointer.className = '-mt-[1px] h-0 w-0';
+      pointer.style.borderLeft = '5px solid transparent';
+      pointer.style.borderRight = '5px solid transparent';
+      pointer.style.borderTop = `6px solid ${
+        isSelected
+          ? '#1D1856'
+          : isHovered
+            ? '#D9561F'
+            : isSaved
+              ? '#E11D48'
+              : palette.accent
+      }`;
+
+      btn.append(avatarRing, pill, pointer);
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -528,7 +666,7 @@ export function NagpurMap({
         latestPropsRef.current.onHoverItem(null);
       });
 
-      const marker = new maplibregl.Marker({ element: btn, anchor: 'center' })
+      const marker = new maplibregl.Marker({ element: btn, anchor: 'bottom' })
         .setLngLat(item.coordinates)
         .addTo(map);
 
@@ -540,6 +678,8 @@ export function NagpurMap({
     radiusKm,
     selectedId,
     hoveredId,
+    savedIds,
+    checkedInIds,
     selectedAlertCircle,
     showPillPins,
   ]);
@@ -571,7 +711,7 @@ export function NagpurMap({
 
       {/* Desktop Hover Preview Card on Map */}
       {hoveredResult && hoveredResult.item.id !== selectedId && (
-        <div className="pointer-events-none absolute right-4 top-[74px] z-20 hidden w-64 overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/8 md:block">
+        <div className="pointer-events-none absolute right-4 top-[106px] z-20 hidden w-64 overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/8 md:block">
           <SmartImage
             src={hoveredResult.item.imageUrl}
             fallbackSrc={hoveredResult.item.fallbackImageUrl}

@@ -9,6 +9,7 @@ import {
 import maplibregl from 'maplibre-gl';
 import {
   BellRing,
+  CalendarCheck2,
   Camera,
   Clock,
   ExternalLink,
@@ -39,6 +40,8 @@ import type {
   CommunityRadiusM,
   DiscoveryItem,
   LngLat,
+  PlanItem,
+  PlanReplyStatus,
 } from '../types/rangat';
 import {
   buildGoogleMapsDirectionsUrl,
@@ -55,6 +58,7 @@ import {
 } from '../utils/imageStrip';
 import { CommunityChatPanel } from './CommunityChatPanel';
 import { CommunityClubsPanel } from './CommunityClubsPanel';
+import { PlansTab } from './PlansTab';
 import { SmartImage } from './SmartImage';
 
 interface CommunityTabProps {
@@ -63,6 +67,16 @@ interface CommunityTabProps {
   joinedClubIds: string[];
   clubMessages: CommunityChatMessage[];
   spots: DiscoveryItem[];
+  plans: PlanItem[];
+  preselectedPlanSpotId: string | null;
+  onClearPreselectedSpot: () => void;
+  onCreatePlan: (plan: PlanItem) => void;
+  onUpdateMyReply: (
+    planId: string,
+    status: PlanReplyStatus,
+    noteChip: string,
+  ) => void;
+  onOpenFestivalTeaser: () => void;
   anchorId: string;
   anchorCoordinates: LngLat;
   anchorLabel: string;
@@ -114,6 +128,12 @@ export function CommunityTab({
   joinedClubIds,
   clubMessages,
   spots,
+  plans,
+  preselectedPlanSpotId,
+  onClearPreselectedSpot,
+  onCreatePlan,
+  onUpdateMyReply,
+  onOpenFestivalTeaser,
   anchorId,
   anchorCoordinates,
   anchorLabel,
@@ -125,11 +145,19 @@ export function CommunityTab({
   onToggleChatPlanJoin,
   onViewOnMap,
 }: CommunityTabProps) {
-  const [subTab, setSubTab] = useState<'clubs' | 'chat' | 'alerts'>('clubs');
+  const [subTab, setSubTab] = useState<'chat' | 'clubs' | 'plans' | 'alerts'>(
+    preselectedPlanSpotId ? 'plans' : 'chat',
+  );
   const [activeChatGroupId, setActiveChatGroupId] = useState<string>(
     groups[0]?.id ?? 'club-marathon',
   );
   const [composerOpen, setComposerOpen] = useState(false);
+
+  useEffect(() => {
+    if (preselectedPlanSpotId) {
+      setSubTab('plans');
+    }
+  }, [preselectedPlanSpotId]);
 
   const [title, setTitle] = useState('');
   const [organizerName, setOrganizerName] = useState('Seva Mandal Volunteer');
@@ -330,7 +358,7 @@ export function CommunityTab({
       <Tabs
         value={subTab}
         onValueChange={(v) => {
-          if (v === 'clubs' || v === 'chat' || v === 'alerts') {
+          if (v === 'chat' || v === 'clubs' || v === 'plans' || v === 'alerts') {
             setSubTab(v);
           }
         }}
@@ -342,7 +370,7 @@ export function CommunityTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-lg font-semibold tracking-tight text-foreground">
-                    Nagpur Communities
+                    Nagpur Clubs &amp; Chat
                   </h1>
                   <Badge
                     variant="secondary"
@@ -352,8 +380,7 @@ export function CommunityTab({
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Join local Strava-style clubs, chat in real time, plan events
-                  &amp; track Mahaprasad
+                  1-tap group chat, Nagpur clubs, shared plans &amp; Mahaprasad alerts
                 </p>
               </div>
 
@@ -373,46 +400,53 @@ export function CommunityTab({
                   size="sm"
                   variant="outline"
                   onClick={() =>
-                    setSubTab(subTab === 'clubs' ? 'chat' : 'clubs')
+                    setSubTab(subTab === 'chat' ? 'clubs' : 'chat')
                   }
                   className="h-8 rounded-lg px-3 text-xs font-semibold"
                 >
-                  {subTab === 'clubs' ? (
+                  {subTab === 'chat' ? (
                     <>
-                      <MessageSquare className="h-3.5 w-3.5 text-[#D9561F]" />
-                      <span>Open Group Chat</span>
+                      <Trophy className="h-3.5 w-3.5 text-[#D9561F]" />
+                      <span>Browse Clubs</span>
                     </>
                   ) : (
                     <>
-                      <Trophy className="h-3.5 w-3.5 text-[#D9561F]" />
-                      <span>Browse All Clubs</span>
+                      <MessageSquare className="h-3.5 w-3.5 text-[#D9561F]" />
+                      <span>Group Chat</span>
                     </>
                   )}
                 </Button>
               )}
             </div>
 
-            <TabsList className="mt-3 grid h-9 w-full grid-cols-3 rounded-lg bg-muted p-1">
+            <TabsList className="mt-3 grid h-9 w-full grid-cols-4 rounded-lg bg-muted p-1">
+              <TabsTrigger
+                value="chat"
+                className="gap-1 rounded-md px-1.5 text-xs font-semibold"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Chat</span>
+              </TabsTrigger>
               <TabsTrigger
                 value="clubs"
-                className="gap-1.5 rounded-md text-xs font-semibold"
+                className="gap-1 rounded-md px-1.5 text-xs font-semibold"
               >
                 <Trophy className="h-3.5 w-3.5" />
                 <span>Clubs ({groups.length})</span>
               </TabsTrigger>
               <TabsTrigger
-                value="chat"
-                className="gap-1.5 rounded-md text-xs font-semibold"
+                value="plans"
+                className="gap-1 rounded-md px-1.5 text-xs font-semibold"
               >
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>Group Chat</span>
+                <CalendarCheck2 className="h-3.5 w-3.5" />
+                <span>Plans ({plans.length})</span>
               </TabsTrigger>
               <TabsTrigger
                 value="alerts"
-                className="gap-1.5 rounded-md text-xs font-semibold"
+                className="gap-1 rounded-md px-1.5 text-xs font-semibold"
               >
                 <BellRing className="h-3.5 w-3.5" />
-                <span>Mahaprasad</span>
+                <span>Prasad</span>
                 {triggeredAlerts.length > 0 && (
                   <Badge className="h-4 min-w-4 rounded-sm bg-[#D9561F] px-1 text-[10px] font-bold text-white">
                     {triggeredAlerts.length}
@@ -425,6 +459,21 @@ export function CommunityTab({
 
         <div className="flex-1 overflow-y-auto bg-muted/25 p-3.5 sm:p-5">
           <div className="@container mx-auto max-w-4xl">
+            <TabsContent value="chat" className="mt-0">
+              <CommunityChatPanel
+                groups={groups}
+                activeGroupId={activeChatGroupId}
+                joinedClubIds={joinedClubIds}
+                messages={clubMessages}
+                spots={spots}
+                onSelectGroup={setActiveChatGroupId}
+                onToggleJoin={onToggleJoinClub}
+                onSendMessage={onSendClubMessage}
+                onTogglePlanJoin={onToggleChatPlanJoin}
+                onViewOnMap={onViewOnMap}
+              />
+            </TabsContent>
+
             <TabsContent value="clubs" className="mt-0">
               <CommunityClubsPanel
                 groups={groups}
@@ -444,18 +493,17 @@ export function CommunityTab({
               />
             </TabsContent>
 
-            <TabsContent value="chat" className="mt-0">
-              <CommunityChatPanel
-                groups={groups}
-                activeGroupId={activeChatGroupId}
-                joinedClubIds={joinedClubIds}
-                messages={clubMessages}
+            <TabsContent value="plans" className="mt-0">
+              <PlansTab
+                embedded
+                plans={plans}
                 spots={spots}
-                onSelectGroup={setActiveChatGroupId}
-                onToggleJoin={onToggleJoinClub}
-                onSendMessage={onSendClubMessage}
-                onTogglePlanJoin={onToggleChatPlanJoin}
-                onViewOnMap={onViewOnMap}
+                preselectedSpotId={preselectedPlanSpotId}
+                onClearPreselectedSpot={onClearPreselectedSpot}
+                onCreatePlan={onCreatePlan}
+                onUpdateMyReply={onUpdateMyReply}
+                onJumpToPlace={onViewOnMap}
+                onOpenFestivalTeaser={onOpenFestivalTeaser}
               />
             </TabsContent>
 

@@ -48,6 +48,7 @@ interface PlansTabProps {
   ) => void;
   onJumpToPlace: (placeId: string) => void;
   onOpenFestivalTeaser: () => void;
+  embedded?: boolean;
 }
 
 const NOTE_CHIPS = ['On time', 'Bringing 2-wheeler', '15m late'];
@@ -82,6 +83,7 @@ export function PlansTab({
   onUpdateMyReply,
   onJumpToPlace,
   onOpenFestivalTeaser,
+  embedded = false,
 }: PlansTabProps) {
   const [composerOpen, setComposerOpen] = useState(Boolean(preselectedSpotId));
   const [spotId, setSpotId] = useState(
@@ -155,49 +157,80 @@ export function PlansTab({
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
-      <header className="shrink-0 border-b border-border bg-background px-4 pb-3.5 pt-4">
-        <div className="mx-auto max-w-2xl">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-foreground">
-                Group Plans
-              </h1>
-              <p className="text-xs text-muted-foreground">
-                Lock plans fast and share straight into WhatsApp
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                setComposerOpen((prev) => !prev);
-                if (composerOpen) onClearPreselectedSpot();
-              }}
-              className="h-8 rounded-lg px-3 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{composerOpen ? 'Close' : 'New Plan'}</span>
-            </Button>
+    <div
+      className={
+        embedded
+          ? 'space-y-4'
+          : 'flex flex-1 flex-col overflow-hidden bg-muted/40'
+      }
+    >
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">
+              Shared Nagpur Crew Plans
+            </h2>
+            <p className="text-[11px] text-muted-foreground">
+              1-tap RSVP or drop a live plan card for your club
+            </p>
           </div>
-
           <Button
             type="button"
-            variant="outline"
-            onClick={onOpenFestivalTeaser}
-            className="mt-3 h-9 w-full justify-between rounded-lg border-[#D9561F]/25 bg-[#D9561F]/8 px-3 text-xs font-medium text-[#B24112] hover:bg-[#D9561F]/14"
+            size="sm"
+            onClick={() => {
+              setComposerOpen((prev) => !prev);
+              if (composerOpen) onClearPreselectedSpot();
+            }}
+            className="h-8 rounded-lg px-3 text-xs font-medium"
           >
-            <span className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-[#D9561F]" />
-              <span>Ram Navami Shobha Yatra Live Guide</span>
-            </span>
-            <span className="text-xs font-semibold">Open Guide</span>
+            <Plus className="h-3.5 w-3.5" />
+            <span>{composerOpen ? 'Close' : 'New Plan'}</span>
           </Button>
         </div>
-      </header>
+      ) : (
+        <header className="shrink-0 border-b border-border bg-background px-4 pb-3.5 pt-4">
+          <div className="mx-auto max-w-2xl">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h1 className="text-lg font-semibold tracking-tight text-foreground">
+                  Group Plans
+                </h1>
+                <p className="text-xs text-muted-foreground">
+                  Lock plans fast and share straight into WhatsApp
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setComposerOpen((prev) => !prev);
+                  if (composerOpen) onClearPreselectedSpot();
+                }}
+                className="h-8 rounded-lg px-3 text-xs font-medium"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{composerOpen ? 'Close' : 'New Plan'}</span>
+              </Button>
+            </div>
 
-      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
-        <div className="mx-auto max-w-2xl space-y-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onOpenFestivalTeaser}
+              className="mt-3 h-9 w-full justify-between rounded-lg border-[#D9561F]/25 bg-[#D9561F]/8 px-3 text-xs font-medium text-[#B24112] hover:bg-[#D9561F]/14"
+            >
+              <span className="flex items-center gap-2">
+                <Flame className="h-4 w-4 text-[#D9561F]" />
+                <span>Ram Navami Shobha Yatra Live Guide</span>
+              </span>
+              <span className="text-xs font-semibold">Open Guide</span>
+            </Button>
+          </div>
+        </header>
+      )}
+
+      <div className={embedded ? '' : 'flex-1 overflow-y-auto p-3.5 sm:p-5'}>
+        <div className={embedded ? 'space-y-4' : 'mx-auto max-w-2xl space-y-4'}>
           {composerOpen && (
             <Card className="rounded-xl border-primary/25 py-0 shadow-sm">
               <CardContent className="p-5">

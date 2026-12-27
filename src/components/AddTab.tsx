@@ -9,6 +9,8 @@ import maplibregl from 'maplibre-gl';
 import {
   Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   MapPin,
   ShieldCheck,
   Sparkles,
@@ -58,6 +60,13 @@ interface AddTabProps {
   onPublishSpot: (spot: DiscoveryItem) => void;
 }
 
+const QUICK_MOMENT_PRESETS = [
+  '🏃 Morning 5K done! Feel great.',
+  '🔥 Lively crowd & zero wait now',
+  '🍲 Hot tarri poha & chai served fresh',
+  '🌅 Golden hour lakeside breeze',
+];
+
 const DEFAULT_STYLE_URL =
   import.meta.env.VITE_MAP_STYLE_URL ||
   'https://tiles.openfreemap.org/styles/liberty';
@@ -86,6 +95,7 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
   const [crowd, setCrowd] = useState<CrowdLevel>('Lively');
   const [vibe, setVibe] = useState<VibeMood>('Student Crowd');
   const [wait, setWait] = useState<WaitTag>('No Wait');
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [processedPhoto, setProcessedPhoto] =
     useState<ProcessedPhotoResult | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -408,101 +418,142 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div className="space-y-1">
-                        <Label className="text-[11px] font-semibold text-muted-foreground">
-                          Crowd
-                        </Label>
-                        <Select
-                          value={crowd}
-                          onValueChange={(v) => v && setCrowd(v as CrowdLevel)}
-                        >
-                          <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Quiet" className="text-xs">
-                              Quiet
-                            </SelectItem>
-                            <SelectItem value="Lively" className="text-xs">
-                              Lively
-                            </SelectItem>
-                            <SelectItem value="Packed" className="text-xs">
-                              Packed
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-[11px] font-semibold text-muted-foreground">
-                          Vibe
-                        </Label>
-                        <Select
-                          value={vibe}
-                          onValueChange={(v) => v && setVibe(v as VibeMood)}
-                        >
-                          <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Chill" className="text-xs">
-                              Chill
-                            </SelectItem>
-                            <SelectItem value="Energetic" className="text-xs">
-                              Energetic
-                            </SelectItem>
-                            <SelectItem
-                              value="Student Crowd"
-                              className="text-xs"
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => setDetailsOpen((v) => !v)}
+                        className="flex w-full items-center justify-between rounded-xl border border-border bg-muted/40 px-3 py-2 text-left text-[11px] font-semibold text-foreground transition hover:bg-muted/70"
+                      >
+                        <span className="truncate">
+                          Mood &amp; Entry:{' '}
+                          <span className="font-medium text-muted-foreground">
+                            {crowd} · {vibe} · {wait}
+                          </span>
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[#0F7A6C]">
+                          <span>{detailsOpen ? 'Hide' : 'Edit'}</span>
+                          {detailsOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      </button>
+
+                      {detailsOpen && (
+                        <div className="grid grid-cols-3 gap-2.5">
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold text-muted-foreground">
+                              Crowd
+                            </Label>
+                            <Select
+                              value={crowd}
+                              onValueChange={(v) => v && setCrowd(v as CrowdLevel)}
                             >
-                              Student Crowd
-                            </SelectItem>
-                            <SelectItem
-                              value="Family-Friendly"
-                              className="text-xs"
+                              <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                                <SelectValue>{crowd}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Quiet" className="text-xs">
+                                  Quiet
+                                </SelectItem>
+                                <SelectItem value="Lively" className="text-xs">
+                                  Lively
+                                </SelectItem>
+                                <SelectItem value="Packed" className="text-xs">
+                                  Packed
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold text-muted-foreground">
+                              Vibe
+                            </Label>
+                            <Select
+                              value={vibe}
+                              onValueChange={(v) => v && setVibe(v as VibeMood)}
                             >
-                              Family-Friendly
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-[11px] font-semibold text-muted-foreground">
-                          Entry
-                        </Label>
-                        <Select
-                          value={wait}
-                          onValueChange={(v) => v && setWait(v as WaitTag)}
-                        >
-                          <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Free Entry" className="text-xs">
-                              Free Entry
-                            </SelectItem>
-                            <SelectItem value="No Wait" className="text-xs">
-                              No Wait
-                            </SelectItem>
-                            <SelectItem value="15m Queue" className="text-xs">
-                              15m Queue
-                            </SelectItem>
-                            <SelectItem value="Ticketed" className="text-xs">
-                              Ticketed
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                              <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                                <SelectValue>{vibe}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Chill" className="text-xs">
+                                  Chill
+                                </SelectItem>
+                                <SelectItem value="Energetic" className="text-xs">
+                                  Energetic
+                                </SelectItem>
+                                <SelectItem
+                                  value="Student Crowd"
+                                  className="text-xs"
+                                >
+                                  Student Crowd
+                                </SelectItem>
+                                <SelectItem
+                                  value="Family-Friendly"
+                                  className="text-xs"
+                                >
+                                  Family-Friendly
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold text-muted-foreground">
+                              Entry
+                            </Label>
+                            <Select
+                              value={wait}
+                              onValueChange={(v) => v && setWait(v as WaitTag)}
+                            >
+                              <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                                <SelectValue>{wait}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Free Entry" className="text-xs">
+                                  Free Entry
+                                </SelectItem>
+                                <SelectItem value="No Wait" className="text-xs">
+                                  No Wait
+                                </SelectItem>
+                                <SelectItem value="15m Queue" className="text-xs">
+                                  15m Queue
+                                </SelectItem>
+                                <SelectItem value="Ticketed" className="text-xs">
+                                  Ticketed
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <Label className="text-xs font-bold">
-                          How is it right now?
+                          Quick Vibe / Caption
                         </Label>
                         <span className="text-[11px] font-medium text-muted-foreground">
                           {caption.length}/140
                         </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 pb-0.5">
+                        {QUICK_MOMENT_PRESETS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setCaption(preset)}
+                            className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                              caption === preset
+                                ? 'border-[#D9561F] bg-[#FFF5F0] text-[#B24112]'
+                                : 'border-border bg-white text-muted-foreground hover:border-[#D9561F]/40 hover:text-foreground'
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
                       </div>
                       <Textarea
                         rows={2}

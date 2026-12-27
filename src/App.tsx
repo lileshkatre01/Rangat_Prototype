@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
   Flame,
   MapPin,
   Monitor,
+  Plus,
   Search,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -39,12 +42,12 @@ import { CommunityTab } from './components/CommunityTab';
 import { FeedTab } from './components/FeedTab';
 import { FestivalGuideView } from './components/FestivalGuideView';
 import { MapFiltersBar } from './components/MapFiltersBar';
+import { MapStoryRings } from './components/MapStoryRings';
 import { MeTab } from './components/MeTab';
 import { ModerationModal } from './components/ModerationModal';
 import { NagpurMap } from './components/NagpurMap';
 import { NearbyListDrawer } from './components/NearbyListDrawer';
 import { PlaceDetailSheet } from './components/PlaceDetailSheet';
-import { PlansTab } from './components/PlansTab';
 import { SmartImage } from './components/SmartImage';
 import {
   COMMUNITY_INITIAL_MESSAGES,
@@ -349,7 +352,7 @@ export function App() {
 
   const handleSelectItem = (id: string) => {
     setSelectedId(id);
-    setSidebarOpen(true);
+    setSidebarOpen(false);
     setListExpanded(false);
     const match = results.find((entry) => entry.item.id === id);
     if (match) {
@@ -366,7 +369,7 @@ export function App() {
     if (!found) return;
     setFestivalGuide({ open: false });
     setActiveTab('map');
-    setSidebarOpen(true);
+    setSidebarOpen(false);
     setSearchText('');
     setSelectedCategories([]);
     setTimeLens('all');
@@ -797,58 +800,51 @@ export function App() {
             </Badge>
           </div>
 
-          {/* Center shadcn Segmented Tabs Navigation */}
+          {/* Center 4-Mode Navigation (Snap Map / Strava inspired low-tap bar) */}
           <Tabs
-            value={festivalGuide.open ? 'festival' : activeTab}
+            value={
+              festivalGuide.open || activeTab === 'me'
+                ? ''
+                : activeTab === 'plans'
+                  ? 'community'
+                  : activeTab
+            }
             onValueChange={(val) => {
               if (!val) return;
-              if (val === 'festival') {
-                setFestivalGuide({ open: true, festivalId: 'shobha-yatra' });
-              } else {
-                setFestivalGuide({ open: false });
-                setActiveTab(val as NavTab);
-              }
+              setFestivalGuide({ open: false });
+              setActiveTab(val as NavTab);
             }}
             className="min-w-0 shrink-0"
           >
             <TabsList className="h-9 rounded-lg p-1">
-              <TabsTrigger value="map" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+              <TabsTrigger value="map" className="rounded-md px-3 text-xs font-medium xl:px-3.5">
                 Explore
               </TabsTrigger>
-              <TabsTrigger value="feed" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+              <TabsTrigger value="feed" className="rounded-md px-3 text-xs font-medium xl:px-3.5">
                 Moments
               </TabsTrigger>
-              <TabsTrigger value="add" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
-                Add
-              </TabsTrigger>
-              <TabsTrigger value="plans" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
-                Plans
+              <TabsTrigger
+                value="add"
+                className="gap-1 rounded-md px-3 text-xs font-semibold text-[#B24112] xl:px-3.5"
+              >
+                <Plus className="h-3.5 w-3.5 text-[#D9561F]" />
+                <span>Post</span>
               </TabsTrigger>
               <TabsTrigger
                 value="community"
-                className="gap-1.5 rounded-md px-2.5 text-xs font-medium xl:px-3"
+                className="gap-1.5 rounded-md px-3 text-xs font-medium xl:px-3.5"
               >
-                <span>Community</span>
+                <span>Clubs &amp; Chat</span>
                 {communityAlertsInRadius > 0 && (
                   <Badge className="h-4 min-w-4 rounded-sm bg-[#D9561F] px-1 text-[10px] font-semibold text-white">
                     {communityAlertsInRadius}
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="me" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
-                Passport
-              </TabsTrigger>
-              <TabsTrigger
-                value="festival"
-                className="gap-1.5 rounded-md px-2.5 text-xs font-medium text-[#B24112] data-active:bg-[#D9561F] data-active:text-white xl:px-3"
-              >
-                <Flame className="h-3.5 w-3.5" />
-                <span>Festival Live</span>
-              </TabsTrigger>
             </TabsList>
           </Tabs>
 
-          {/* Right Command Search & Utilities */}
+          {/* Right Command Search, Festival Live, Safety & Passport Avatar */}
           <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <Button
               type="button"
@@ -860,12 +856,29 @@ export function App() {
             >
               <span className="flex items-center gap-1.5 truncate">
                 <Search className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden lg:inline truncate">Search Nagpur…</span>
+                <span className="hidden truncate lg:inline">Search Nagpur…</span>
               </span>
               <kbd className="pointer-events-none hidden shrink-0 items-center gap-0.5 rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground md:inline-flex">
                 <span>⌘</span>
                 <span>K</span>
               </kbd>
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant={festivalGuide.open ? 'default' : 'outline'}
+              onClick={() =>
+                setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
+              }
+              className={`h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium ${
+                festivalGuide.open
+                  ? 'bg-[#D9561F] text-white hover:bg-[#c24a18]'
+                  : 'border-[#D9561F]/30 text-[#B24112] hover:bg-[#FFF5F0]'
+              }`}
+            >
+              <Flame className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Festival Live</span>
             </Button>
 
             <Tooltip>
@@ -900,6 +913,38 @@ export function App() {
               <span className="hidden xl:inline">Mobile View</span>
               <span className="xl:hidden">Mobile</span>
             </Button>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFestivalGuide({ open: false });
+                      setActiveTab('me');
+                    }}
+                    aria-label="Open Nagpur Passport and Saved Places"
+                    className={`relative ml-0.5 flex h-8 w-8 items-center justify-center rounded-full transition focus:outline-none ${
+                      activeTab === 'me' && !festivalGuide.open
+                        ? 'ring-2 ring-[#D9561F] ring-offset-2'
+                        : 'hover:ring-2 hover:ring-[#1D1856]/40'
+                    }`}
+                  />
+                }
+              >
+                <Avatar size="sm" className="h-8 w-8 border border-border">
+                  <AvatarFallback className="bg-[#1D1856] text-[11px] font-bold text-white">
+                    AK
+                  </AvatarFallback>
+                </Avatar>
+                {savedIds.length > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-white bg-[#D9561F] px-1 text-[9px] font-bold text-white">
+                    {savedIds.length}
+                  </span>
+                )}
+              </TooltipTrigger>
+              <TooltipContent>Passport · Saved ({savedIds.length})</TooltipContent>
+            </Tooltip>
           </div>
         </header>
 
@@ -1009,13 +1054,36 @@ export function App() {
                                   {item.areaName} ·{' '}
                                   {formatDistance(distanceMeters)}
                                 </p>
-                                <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
-                                  <span>{item.crowd}</span>
-                                  <span className="font-medium text-foreground">
-                                    {item.priceInr && item.priceInr > 0
-                                      ? `~₹${item.priceInr}`
-                                      : 'Free'}
+                                <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                                  <span>
+                                    {item.crowd} ·{' '}
+                                    <strong className="font-medium text-foreground">
+                                      {item.priceInr && item.priceInr > 0
+                                        ? `~₹${item.priceInr}`
+                                        : 'Free'}
+                                    </strong>
                                   </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleCheckInSpot(item.id);
+                                    }}
+                                    className={`inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                                      checkedInIds.includes(item.id)
+                                        ? 'border-[#0F7A6C]/40 bg-[#0F7A6C]/10 text-[#0B6156]'
+                                        : 'border-border bg-white text-foreground hover:border-[#D9561F]/50 hover:text-[#D9561F]'
+                                    }`}
+                                  >
+                                    {checkedInIds.includes(item.id) && (
+                                      <Check className="h-2.5 w-2.5" />
+                                    )}
+                                    <span>
+                                      {checkedInIds.includes(item.id)
+                                        ? 'Checked'
+                                        : 'Check In'}
+                                    </span>
+                                  </button>
                                 </div>
                               </div>
                             </Card>
@@ -1031,15 +1099,36 @@ export function App() {
                   variant="outline"
                   size="sm"
                   onClick={() => setSidebarOpen(true)}
-                  className="absolute left-3 top-3 z-20 h-9 rounded-lg bg-background/95 px-3 text-xs font-medium shadow-md backdrop-blur"
+                  className="absolute left-3 top-3 z-20 h-9 gap-1.5 rounded-full border-border bg-white/95 px-3.5 text-xs font-semibold shadow-md backdrop-blur"
                 >
-                  <span>Spots ({results.length})</span>
-                  <ChevronRight className="h-4 w-4" />
+                  <MapPin className="h-3.5 w-3.5 text-[#D9561F]" />
+                  <span>{results.length} Spots</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               )}
 
-              {/* Map Canvas */}
+              {/* Map Canvas + Floating 1-Tap Story Rings */}
               <div className="relative flex-1">
+                <div
+                  className={`pointer-events-none absolute top-3 z-10 flex transition-all ${
+                    sidebarOpen ? 'left-3' : 'left-[136px]'
+                  } ${selectedResult ? 'right-[406px]' : 'right-14'}`}
+                >
+                  <div className="max-w-full overflow-hidden">
+                    <MapStoryRings
+                      results={results}
+                      selectedId={selectedId}
+                      onSelectSpot={handleSelectItem}
+                      onOpenFestivalLive={() =>
+                        setFestivalGuide({
+                          open: true,
+                          festivalId: 'shobha-yatra',
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+
                 <NagpurMap
                   results={results}
                   anchor={activeAnchor.coordinates}
@@ -1047,6 +1136,8 @@ export function App() {
                   radiusKm={radiusKm}
                   selectedId={selectedId}
                   hoveredId={hoveredId}
+                  savedIds={savedIds}
+                  checkedInIds={checkedInIds}
                   selectedAlertCircle={
                     selectedResult?.item.notifyRadiusM
                       ? {
@@ -1056,7 +1147,7 @@ export function App() {
                       : null
                   }
                   leftPaddingPx={24}
-                  topPaddingPx={24}
+                  topPaddingPx={96}
                   bottomPaddingPx={24}
                   flyToTarget={flyToTarget}
                   onSelectItem={handleSelectItem}
@@ -1089,7 +1180,7 @@ export function App() {
                       onCheckIn={handleCheckInSpot}
                       onOpenPlans={(id) => {
                         setPreselectedPlanSpotId(id);
-                        setActiveTab('plans');
+                        setActiveTab('community');
                       }}
                       onOpenFestivalGuide={(festivalId) =>
                         setFestivalGuide({ open: true, festivalId })
@@ -1133,26 +1224,21 @@ export function App() {
                 onPublishMoment={handlePublishMoment}
                 onPublishSpot={handlePublishSpot}
               />
-            ) : activeTab === 'plans' ? (
-              <PlansTab
-                plans={plans}
-                spots={allSpots}
-                preselectedSpotId={preselectedPlanSpotId}
-                onClearPreselectedSpot={() => setPreselectedPlanSpotId(null)}
-                onCreatePlan={handleCreatePlan}
-                onUpdateMyReply={handleUpdateMyReply}
-                onJumpToPlace={handleJumpToPlaceById}
-                onOpenFestivalTeaser={() =>
-                  setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
-                }
-              />
-            ) : activeTab === 'community' ? (
+            ) : activeTab === 'community' || activeTab === 'plans' ? (
               <CommunityTab
                 broadcasts={communityBroadcasts}
                 groups={allCommunityGroups}
                 joinedClubIds={joinedClubIds}
                 clubMessages={clubMessages}
                 spots={allSpots}
+                plans={plans}
+                preselectedPlanSpotId={preselectedPlanSpotId}
+                onClearPreselectedSpot={() => setPreselectedPlanSpotId(null)}
+                onCreatePlan={handleCreatePlan}
+                onUpdateMyReply={handleUpdateMyReply}
+                onOpenFestivalTeaser={() =>
+                  setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
+                }
                 anchorId={anchorId}
                 anchorCoordinates={activeAnchor.coordinates}
                 anchorLabel={activeAnchor.label}
@@ -1221,6 +1307,69 @@ export function App() {
           />
         ) : (
           <>
+            {activeTab !== 'map' && (
+              <header className="flex h-11 shrink-0 items-center justify-between border-b border-border bg-background px-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('map')}
+                  className="flex items-center gap-2 text-left focus:outline-none"
+                >
+                  <img
+                    src="./rangat-icon.png"
+                    alt="Rangat"
+                    className="h-6 w-6 rounded-md border border-border object-cover"
+                  />
+                  <span className="text-xs font-semibold text-foreground">
+                    {activeTab === 'feed'
+                      ? 'Nagpur Moments'
+                      : activeTab === 'add'
+                        ? 'Quick Post'
+                        : activeTab === 'me'
+                          ? 'Nagpur Passport'
+                          : 'Clubs & Chat'}
+                  </span>
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFestivalGuide({
+                        open: true,
+                        festivalId: 'shobha-yatra',
+                      })
+                    }
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-[#D9561F]/30 bg-[#FFF5F0] px-2 text-[10px] font-semibold text-[#B24112]"
+                  >
+                    <Flame className="h-3 w-3 text-[#D9561F]" />
+                    <span>Live</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('me')}
+                    aria-label="Open Passport and Saved Places"
+                    className={`relative rounded-full focus:outline-none ${
+                      activeTab === 'me'
+                        ? 'ring-2 ring-[#D9561F] ring-offset-1'
+                        : ''
+                    }`}
+                  >
+                    <Avatar size="sm" className="h-7 w-7 border border-border">
+                      <AvatarFallback className="bg-[#1D1856] text-[10px] font-bold text-white">
+                        AK
+                      </AvatarFallback>
+                    </Avatar>
+                    {savedIds.length > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-white bg-[#D9561F] px-0.5 text-[8px] font-bold text-white">
+                        {savedIds.length}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </header>
+            )}
+
             {activeTab === 'map' && (
               <div className="relative flex-1 overflow-hidden">
                 <NagpurMap
@@ -1230,6 +1379,8 @@ export function App() {
                   radiusKm={radiusKm}
                   selectedId={selectedId}
                   hoveredId={hoveredId}
+                  savedIds={savedIds}
+                  checkedInIds={checkedInIds}
                   selectedAlertCircle={
                     selectedResult?.item.notifyRadiusM
                       ? {
@@ -1239,7 +1390,7 @@ export function App() {
                       : null
                   }
                   leftPaddingPx={12}
-                  topPaddingPx={selectedResult ? 24 : 180}
+                  topPaddingPx={selectedResult ? 24 : 156}
                   bottomPaddingPx={70}
                   flyToTarget={flyToTarget}
                   onSelectItem={handleSelectItem}
@@ -1247,26 +1398,48 @@ export function App() {
                 />
 
                 {!selectedResult && (
-                  <MapFiltersBar
-                    allSpots={allSpots}
-                    searchText={searchText}
-                    onSearchChange={setSearchText}
-                    onPickSpotFromSearch={handleJumpToPlaceById}
-                    timeLens={timeLens}
-                    onTimeLensChange={setTimeLens}
-                    selectedCategories={selectedCategories}
-                    onToggleCategory={handleToggleCategory}
-                    onClearCategories={() => setSelectedCategories([])}
-                    anchorId={anchorId}
-                    onSelectAnchor={handleSelectAnchor}
-                    onUseGps={handleUseGps}
-                    gpsStatus={gpsStatus}
-                    radiusKm={radiusKm}
-                    onRadiusChange={setRadiusKm}
-                    onOpenFestivalGuide={(festivalId) =>
-                      setFestivalGuide({ open: true, festivalId })
-                    }
-                  />
+                  <>
+                    <MapFiltersBar
+                      allSpots={allSpots}
+                      searchText={searchText}
+                      onSearchChange={setSearchText}
+                      onPickSpotFromSearch={handleJumpToPlaceById}
+                      timeLens={timeLens}
+                      onTimeLensChange={setTimeLens}
+                      selectedCategories={selectedCategories}
+                      onToggleCategory={handleToggleCategory}
+                      onClearCategories={() => setSelectedCategories([])}
+                      anchorId={anchorId}
+                      onSelectAnchor={handleSelectAnchor}
+                      onUseGps={handleUseGps}
+                      gpsStatus={gpsStatus}
+                      radiusKm={radiusKm}
+                      onRadiusChange={setRadiusKm}
+                      onOpenFestivalGuide={(festivalId) =>
+                        setFestivalGuide({ open: true, festivalId })
+                      }
+                      onOpenPassport={() => {
+                        setFestivalGuide({ open: false });
+                        setActiveTab('me');
+                      }}
+                      savedCount={savedIds.length}
+                    />
+
+                    <div className="pointer-events-none absolute inset-x-2.5 top-[74px] z-10 sm:inset-x-3">
+                      <MapStoryRings
+                        compact
+                        results={results}
+                        selectedId={selectedId}
+                        onSelectSpot={handleSelectItem}
+                        onOpenFestivalLive={() =>
+                          setFestivalGuide({
+                            open: true,
+                            festivalId: 'shobha-yatra',
+                          })
+                        }
+                      />
+                    </div>
+                  </>
                 )}
 
                 {selectedResult ? (
@@ -1280,7 +1453,7 @@ export function App() {
                     onCheckIn={handleCheckInSpot}
                     onOpenPlans={(id) => {
                       setPreselectedPlanSpotId(id);
-                      setActiveTab('plans');
+                      setActiveTab('community');
                     }}
                     onOpenFestivalGuide={(festivalId) =>
                       setFestivalGuide({ open: true, festivalId })
@@ -1295,6 +1468,8 @@ export function App() {
                     onToggleExpand={() => setListExpanded((v) => !v)}
                     onSelectItem={handleSelectItem}
                     anchorLabel={activeAnchor.label}
+                    checkedInIds={checkedInIds}
+                    onCheckIn={handleCheckInSpot}
                   />
                 )}
               </div>
@@ -1326,28 +1501,21 @@ export function App() {
               />
             )}
 
-            {activeTab === 'plans' && (
-              <PlansTab
-                plans={plans}
-                spots={allSpots}
-                preselectedSpotId={preselectedPlanSpotId}
-                onClearPreselectedSpot={() => setPreselectedPlanSpotId(null)}
-                onCreatePlan={handleCreatePlan}
-                onUpdateMyReply={handleUpdateMyReply}
-                onJumpToPlace={handleJumpToPlaceById}
-                onOpenFestivalTeaser={() =>
-                  setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
-                }
-              />
-            )}
-
-            {activeTab === 'community' && (
+            {(activeTab === 'community' || activeTab === 'plans') && (
               <CommunityTab
                 broadcasts={communityBroadcasts}
                 groups={allCommunityGroups}
                 joinedClubIds={joinedClubIds}
                 clubMessages={clubMessages}
                 spots={allSpots}
+                plans={plans}
+                preselectedPlanSpotId={preselectedPlanSpotId}
+                onClearPreselectedSpot={() => setPreselectedPlanSpotId(null)}
+                onCreatePlan={handleCreatePlan}
+                onUpdateMyReply={handleUpdateMyReply}
+                onOpenFestivalTeaser={() =>
+                  setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
+                }
                 anchorId={anchorId}
                 anchorCoordinates={activeAnchor.coordinates}
                 anchorLabel={activeAnchor.label}
@@ -1388,8 +1556,7 @@ export function App() {
         />
 
         <BottomNav
-          activeTab={activeTab}
-          savedCount={savedIds.length}
+          activeTab={activeTab === 'plans' ? 'community' : activeTab}
           communityAlertCount={communityAlertsInRadius}
           onChangeTab={(tab) => {
             setFestivalGuide({ open: false });

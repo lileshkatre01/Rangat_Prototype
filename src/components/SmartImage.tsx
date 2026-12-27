@@ -5,6 +5,7 @@ interface SmartImageProps {
   fallbackSrc: string;
   alt: string;
   className?: string;
+  eager?: boolean;
 }
 
 /**
@@ -16,6 +17,7 @@ export function SmartImage({
   fallbackSrc,
   alt,
   className = '',
+  eager = false,
 }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -30,7 +32,7 @@ export function SmartImage({
       <img
         src={effectiveSrc}
         alt={alt}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}

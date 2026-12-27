@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import {
   Calendar,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Flame,
   MapPin,
   Navigation,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -54,6 +58,8 @@ interface MapFiltersBarProps {
   onRadiusChange: (radius: RadiusKm) => void;
   onOpenFestivalGuide: (festivalId?: string) => void;
   embedded?: boolean;
+  onOpenPassport?: () => void;
+  savedCount?: number;
 }
 
 const TIME_OPTIONS: {
@@ -92,8 +98,22 @@ export function MapFiltersBar({
   onRadiusChange,
   onOpenFestivalGuide,
   embedded = false,
+  onOpenPassport,
+  savedCount = 0,
 }: MapFiltersBarProps) {
   const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const closeMobileFilters = () => {
+    if (!embedded) setMobileFiltersOpen(false);
+  };
+
+  const activeTimeLabel =
+    TIME_OPTIONS.find((opt) => opt.id === timeLens)?.label ?? 'Today';
+  const activeFilterCount =
+    (timeLens !== 'all' ? 1 : 0) +
+    selectedCategories.length +
+    (radiusKm !== null ? 1 : 0);
 
   const normalized = searchText.trim().toLowerCase();
   const quickSuggestions = (
@@ -160,6 +180,54 @@ export function MapFiltersBar({
               )}
             </InputGroup>
           </div>
+
+          {!embedded && (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant={mobileFiltersOpen ? 'default' : 'outline'}
+                onClick={() => setMobileFiltersOpen((v) => !v)}
+                aria-label="Toggle map filters"
+                className="h-9 shrink-0 gap-1 rounded-lg px-2 text-[11px] font-semibold"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="max-w-[56px] truncate">
+                  {radiusKm ? `${radiusKm}km` : activeTimeLabel}
+                </span>
+                {activeFilterCount > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D9561F] px-1 text-[9px] font-bold text-white">
+                    {activeFilterCount}
+                  </span>
+                )}
+                {mobileFiltersOpen ? (
+                  <ChevronUp className="h-3 w-3 opacity-70" />
+                ) : (
+                  <ChevronDown className="h-3 w-3 opacity-70" />
+                )}
+              </Button>
+
+              {onOpenPassport && (
+                <button
+                  type="button"
+                  onClick={onOpenPassport}
+                  aria-label="Open Passport and Saved Places"
+                  className="relative shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[#1D1856]"
+                >
+                  <Avatar size="sm" className="h-9 w-9 border border-border">
+                    <AvatarFallback className="bg-[#1D1856] text-[11px] font-bold text-white">
+                      AK
+                    </AvatarFallback>
+                  </Avatar>
+                  {savedCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-white bg-[#D9561F] px-1 text-[9px] font-bold text-white">
+                      {savedCount}
+                    </span>
+                  )}
+                </button>
+              )}
+            </>
+          )}
         </div>
 
         {/* Search Quick Suggestions */}
@@ -176,6 +244,7 @@ export function MapFiltersBar({
                   onMouseDown={(e) => {
                     e.preventDefault();
                     setSearchFocused(false);
+                    closeMobileFilters();
                     onPickSpotFromSearch(spot.id);
                   }}
                   className="flex w-full items-center gap-3 px-3.5 py-2 text-left transition hover:bg-muted/60"
@@ -200,170 +269,196 @@ export function MapFiltersBar({
           </Card>
         )}
 
-        {/* Segmented Time Filter Tabs */}
-        <div className="mt-2.5 flex items-center gap-1.5">
-          <Tabs
-            value={timeLens}
-            onValueChange={(val) =>
-              val && onTimeLensChange(val as TimeLens | 'all')
-            }
-            className="flex-1"
-          >
-            <TabsList className="grid h-8 w-full grid-cols-4 rounded-lg p-0.5">
-              {TIME_OPTIONS.map((opt) => {
-                const Icon = opt.icon;
-                return (
-                  <TabsTrigger
-                    key={opt.id}
-                    value={opt.id}
-                    className="gap-1 rounded-md px-1.5 text-[11px] font-medium"
-                  >
-                    <Icon className="h-3 w-3 shrink-0" />
-                    <span className="truncate">
-                      {opt.id === 'now' ? 'Now' : opt.label}
-                    </span>
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </Tabs>
+        {(embedded || mobileFiltersOpen) && (
+          <>
+            {/* Segmented Time Filter Tabs */}
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <Tabs
+                value={timeLens}
+                onValueChange={(val) => {
+                  if (!val) return;
+                  onTimeLensChange(val as TimeLens | 'all');
+                  closeMobileFilters();
+                }}
+                className="flex-1"
+              >
+                <TabsList className="grid h-8 w-full grid-cols-4 rounded-lg p-0.5">
+                  {TIME_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    return (
+                      <TabsTrigger
+                        key={opt.id}
+                        value={opt.id}
+                        className="gap-1 rounded-md px-1.5 text-[11px] font-medium"
+                      >
+                        <Icon className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {opt.id === 'now' ? 'Now' : opt.label}
+                        </span>
+                      </TabsTrigger>
+                    );
+                  })}
+                </TabsList>
+              </Tabs>
 
-          {timeLens === 'festival' && (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => onOpenFestivalGuide('shobha-yatra')}
-              className="h-8 shrink-0 rounded-lg bg-[#D9561F] px-2.5 text-[11px] font-semibold text-white hover:bg-[#c24a18]"
+              {timeLens === 'festival' && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    closeMobileFilters();
+                    onOpenFestivalGuide('shobha-yatra');
+                  }}
+                  className="h-8 shrink-0 rounded-lg bg-[#D9561F] px-2.5 text-[11px] font-semibold text-white hover:bg-[#c24a18]"
+                >
+                  Live Route
+                </Button>
+              )}
+            </div>
+
+            {/* Category Filter Row */}
+            <div
+              className={`mt-2.5 flex items-center gap-1.5 ${
+                embedded ? 'flex-wrap' : 'no-scrollbar overflow-x-auto pb-0.5'
+              }`}
             >
-              Live Route
-            </Button>
-          )}
-        </div>
-
-        {/* Category Filter Row */}
-        <div
-          className={`mt-2.5 flex items-center gap-1.5 ${
-            embedded ? 'flex-wrap' : 'no-scrollbar overflow-x-auto pb-0.5'
-          }`}
-        >
-          <Button
-            type="button"
-            size="xs"
-            variant={selectedCategories.length === 0 ? 'default' : 'outline'}
-            onClick={onClearCategories}
-            className="h-6 rounded-md px-2.5 text-[11px] font-medium"
-          >
-            All
-          </Button>
-          {ALL_CATEGORIES.map((cat) => {
-            const meta = CATEGORY_META[cat];
-            const { Icon } = meta;
-            const active = selectedCategories.includes(cat);
-            return (
               <Button
-                key={cat}
                 type="button"
                 size="xs"
-                variant={active ? 'default' : 'outline'}
-                onClick={() => onToggleCategory(cat)}
-                className="h-6 gap-1 rounded-md px-2 text-[11px] font-medium"
-                style={
-                  active
-                    ? {
-                        backgroundColor: meta.colorHex,
-                        borderColor: meta.colorHex,
-                        color: '#FFFFFF',
-                      }
-                    : undefined
-                }
+                variant={selectedCategories.length === 0 ? 'default' : 'outline'}
+                onClick={() => {
+                  onClearCategories();
+                  closeMobileFilters();
+                }}
+                className="h-6 rounded-md px-2.5 text-[11px] font-medium"
               >
-                <Icon className="h-3 w-3" />
-                <span>{meta.label}</span>
+                All
               </Button>
-            );
-          })}
-        </div>
-
-        <Separator className="my-2.5" />
-
-        {/* Near Me & Radius Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0F7A6C]" />
-            <Select
-              value={anchorId}
-              onValueChange={(val) => {
-                if (val) onSelectAnchor(val);
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label="Choose Nagpur anchor area"
-                className="h-7 rounded-md px-2 text-[11px] font-medium"
-              >
-                <SelectValue>
-                  {anchorId === 'gps'
-                    ? 'My Location'
-                    : (NAGPUR_ANCHORS.find((a) => a.id === anchorId)?.label ??
-                      anchorId)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent align="start">
-                {NAGPUR_ANCHORS.map((anchor) => (
-                  <SelectItem
-                    key={anchor.id}
-                    value={anchor.id}
-                    className="text-xs"
+              {ALL_CATEGORIES.map((cat) => {
+                const meta = CATEGORY_META[cat];
+                const { Icon } = meta;
+                const active = selectedCategories.includes(cat);
+                return (
+                  <Button
+                    key={cat}
+                    type="button"
+                    size="xs"
+                    variant={active ? 'default' : 'outline'}
+                    onClick={() => {
+                      onToggleCategory(cat);
+                      closeMobileFilters();
+                    }}
+                    className="h-6 gap-1 rounded-md px-2 text-[11px] font-medium"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: meta.colorHex,
+                            borderColor: meta.colorHex,
+                            color: '#FFFFFF',
+                          }
+                        : undefined
+                    }
                   >
-                    {anchor.label}
-                  </SelectItem>
-                ))}
-                {anchorId === 'gps' && (
-                  <SelectItem value="gps" className="text-xs">
-                    My Location
-                  </SelectItem>
-                )}
-              </SelectContent>
-            </Select>
+                    <Icon
+                      className="h-3 w-3"
+                      style={!active ? { color: meta.colorHex } : undefined}
+                    />
+                    <span>{meta.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
 
-            <Button
-              type="button"
-              size="xs"
-              variant="outline"
-              onClick={onUseGps}
-              title="Use my current location"
-              className="h-7 rounded-md px-2 text-[11px] font-medium text-[#0B6156]"
-            >
-              <Navigation className="h-3 w-3" />
-              <span>Near me</span>
-            </Button>
-          </div>
+            <Separator className="my-2.5" />
 
-          <div className="inline-flex items-center rounded-md border border-border bg-muted/40 p-0.5">
-            {RADIUS_OPTIONS.map((opt) => {
-              const active = radiusKm === opt.value;
-              return (
+            {/* Near Me & Radius Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0F7A6C]" />
+                <Select
+                  value={anchorId}
+                  onValueChange={(val) => {
+                    if (!val) return;
+                    onSelectAnchor(val);
+                    closeMobileFilters();
+                  }}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    aria-label="Choose Nagpur anchor area"
+                    className="h-7 rounded-md px-2 text-[11px] font-medium"
+                  >
+                    <SelectValue>
+                      {anchorId === 'gps'
+                        ? 'My Location'
+                        : (NAGPUR_ANCHORS.find((a) => a.id === anchorId)?.label ??
+                          anchorId)}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent align="start">
+                    {NAGPUR_ANCHORS.map((anchor) => (
+                      <SelectItem
+                        key={anchor.id}
+                        value={anchor.id}
+                        className="text-xs"
+                      >
+                        {anchor.label}
+                      </SelectItem>
+                    ))}
+                    {anchorId === 'gps' && (
+                      <SelectItem value="gps" className="text-xs">
+                        My Location
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+
                 <Button
-                  key={opt.label}
                   type="button"
                   size="xs"
-                  variant={active ? 'default' : 'ghost'}
-                  onClick={() => onRadiusChange(opt.value)}
-                  className={`h-6 rounded-sm px-2 text-[11px] font-medium ${
-                    active ? 'bg-[#0F7A6C] text-white hover:bg-[#0c6559]' : ''
-                  }`}
+                  variant="outline"
+                  onClick={() => {
+                    onUseGps();
+                    closeMobileFilters();
+                  }}
+                  title="Use my current location"
+                  className="h-7 rounded-md px-2 text-[11px] font-medium text-[#0B6156]"
                 >
-                  {opt.label}
+                  <Navigation className="h-3 w-3" />
+                  <span>Near me</span>
                 </Button>
-              );
-            })}
-          </div>
-        </div>
+              </div>
 
-        {gpsStatus && (
-          <p className="mt-1.5 text-[11px] font-medium text-[#0B6156]">
-            {gpsStatus}
-          </p>
+              <div className="inline-flex items-center rounded-md border border-border bg-muted/40 p-0.5">
+                {RADIUS_OPTIONS.map((opt) => {
+                  const active = radiusKm === opt.value;
+                  return (
+                    <Button
+                      key={opt.label}
+                      type="button"
+                      size="xs"
+                      variant={active ? 'default' : 'ghost'}
+                      onClick={() => {
+                        onRadiusChange(opt.value);
+                        closeMobileFilters();
+                      }}
+                      className={`h-6 rounded-sm px-2 text-[11px] font-medium ${
+                        active ? 'bg-[#0F7A6C] text-white hover:bg-[#0c6559]' : ''
+                      }`}
+                    >
+                      {opt.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {gpsStatus && (
+              <p className="mt-1.5 text-[11px] font-medium text-[#0B6156]">
+                {gpsStatus}
+              </p>
+            )}
+          </>
         )}
       </Card>
     </div>
