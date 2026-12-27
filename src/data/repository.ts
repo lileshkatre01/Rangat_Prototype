@@ -1,6 +1,8 @@
 import type {
   Category,
   CommunityBroadcast,
+  CommunityChatMessage,
+  CommunityGroup,
   DiscoveryItem,
   LngLat,
   MomentItem,
@@ -9,7 +11,10 @@ import type {
   TimeLens,
 } from '../types/rangat';
 import { haversineDistanceMeters } from '../utils/geo';
-import { COMMUNITY_SAMPLE_BROADCASTS } from './communitySeed';
+import {
+  COMMUNITY_INITIAL_MESSAGES,
+  COMMUNITY_SAMPLE_BROADCASTS,
+} from './communitySeed';
 import {
   NAGPUR_SAMPLE_ITEMS,
   NAGPUR_SAMPLE_MOMENTS,
@@ -47,6 +52,9 @@ const STORAGE_CHEERED_KEY = 'rangat_proto_cheered_ids_v1';
 const STORAGE_PLANS_KEY = 'rangat_proto_plans_v1';
 const STORAGE_CHECKEDIN_KEY = 'rangat_proto_checkedin_ids_v1';
 const STORAGE_COMMUNITY_KEY = 'rangat_proto_community_v1';
+const STORAGE_JOINED_CLUBS_KEY = 'rangat_proto_joined_clubs_v1';
+const STORAGE_CUSTOM_CLUBS_KEY = 'rangat_proto_custom_clubs_v1';
+const STORAGE_CLUB_CHAT_KEY = 'rangat_proto_club_chat_v2';
 
 export class DemoRangatRepository implements RangatRepository {
   private readonly seedItems: DiscoveryItem[];
@@ -204,6 +212,44 @@ export function persistCommunityBroadcasts(list: CommunityBroadcast[]): void {
   safeWriteJson(STORAGE_COMMUNITY_KEY, list);
 }
 
+export function loadJoinedClubIds(): string[] {
+  const parsed = safeReadJson<unknown>(STORAGE_JOINED_CLUBS_KEY, [
+    'club-marathon',
+    'club-mahaprasad',
+    'club-running',
+  ]);
+  return Array.isArray(parsed)
+    ? parsed.filter((id): id is string => typeof id === 'string')
+    : ['club-marathon', 'club-mahaprasad', 'club-running'];
+}
+
+export function persistJoinedClubIds(ids: string[]): void {
+  safeWriteJson(STORAGE_JOINED_CLUBS_KEY, ids);
+}
+
+export function loadCustomClubs(): CommunityGroup[] {
+  const parsed = safeReadJson<unknown>(STORAGE_CUSTOM_CLUBS_KEY, []);
+  return Array.isArray(parsed) ? (parsed as CommunityGroup[]) : [];
+}
+
+export function persistCustomClubs(clubs: CommunityGroup[]): void {
+  safeWriteJson(STORAGE_CUSTOM_CLUBS_KEY, clubs);
+}
+
+export function loadClubMessages(): CommunityChatMessage[] {
+  const parsed = safeReadJson<unknown>(
+    STORAGE_CLUB_CHAT_KEY,
+    COMMUNITY_INITIAL_MESSAGES,
+  );
+  return Array.isArray(parsed)
+    ? (parsed as CommunityChatMessage[])
+    : COMMUNITY_INITIAL_MESSAGES;
+}
+
+export function persistClubMessages(messages: CommunityChatMessage[]): void {
+  safeWriteJson(STORAGE_CLUB_CHAT_KEY, messages);
+}
+
 export function resetAllDemoStorage(): void {
   try {
     window.localStorage.removeItem(STORAGE_SAVED_KEY);
@@ -213,6 +259,9 @@ export function resetAllDemoStorage(): void {
     window.localStorage.removeItem(STORAGE_PLANS_KEY);
     window.localStorage.removeItem(STORAGE_CHECKEDIN_KEY);
     window.localStorage.removeItem(STORAGE_COMMUNITY_KEY);
+    window.localStorage.removeItem(STORAGE_JOINED_CLUBS_KEY);
+    window.localStorage.removeItem(STORAGE_CUSTOM_CLUBS_KEY);
+    window.localStorage.removeItem(STORAGE_CLUB_CHAT_KEY);
   } catch {
     // Ignore storage restriction errors.
   }

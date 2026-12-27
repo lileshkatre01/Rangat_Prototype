@@ -13,8 +13,10 @@ import {
   Clock,
   ExternalLink,
   MapPin,
+  MessageSquare,
   Plus,
   Radio,
+  Trophy,
   Upload,
   Users,
   Utensils,
@@ -27,11 +29,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { NAGPUR_ANCHORS, NAGPUR_BOUNDS } from '../data/nagpurSeed';
 import type {
   CommunityBroadcast,
+  CommunityChatMessage,
+  CommunityGroup,
   CommunityRadiusM,
+  DiscoveryItem,
   LngLat,
 } from '../types/rangat';
 import {
@@ -47,15 +53,29 @@ import {
   processMomentImage,
   type ProcessedPhotoResult,
 } from '../utils/imageStrip';
+import { CommunityChatPanel } from './CommunityChatPanel';
+import { CommunityClubsPanel } from './CommunityClubsPanel';
 import { SmartImage } from './SmartImage';
 
 interface CommunityTabProps {
   broadcasts: CommunityBroadcast[];
+  groups: CommunityGroup[];
+  joinedClubIds: string[];
+  clubMessages: CommunityChatMessage[];
+  spots: DiscoveryItem[];
   anchorId: string;
   anchorCoordinates: LngLat;
   anchorLabel: string;
   onSelectAnchor: (anchorId: string) => void;
   onPublishBroadcast: (broadcast: CommunityBroadcast) => void;
+  onToggleJoinClub: (groupId: string) => void;
+  onCreateClub: (group: CommunityGroup) => void;
+  onSendClubMessage: (
+    groupId: string,
+    text: string,
+    attachedPlan?: CommunityChatMessage['attachedPlan'],
+  ) => void;
+  onToggleChatPlanJoin: (messageId: string) => void;
   onViewOnMap: (spotId: string) => void;
 }
 
@@ -90,13 +110,25 @@ const SAMPLE_MAHA_PHOTO =
 
 export function CommunityTab({
   broadcasts,
+  groups,
+  joinedClubIds,
+  clubMessages,
+  spots,
   anchorId,
   anchorCoordinates,
   anchorLabel,
   onSelectAnchor,
   onPublishBroadcast,
+  onToggleJoinClub,
+  onCreateClub,
+  onSendClubMessage,
+  onToggleChatPlanJoin,
   onViewOnMap,
 }: CommunityTabProps) {
+  const [subTab, setSubTab] = useState<'clubs' | 'chat' | 'alerts'>('clubs');
+  const [activeChatGroupId, setActiveChatGroupId] = useState<string>(
+    groups[0]?.id ?? 'club-marathon',
+  );
   const [composerOpen, setComposerOpen] = useState(false);
 
   const [title, setTitle] = useState('');
@@ -136,7 +168,7 @@ export function CommunityTab({
   };
 
   useEffect(() => {
-    if (!composerOpen) return;
+    if (subTab !== 'alerts' || !composerOpen) return;
     const container = mapContainerRef.current;
     if (!container) return;
 
@@ -218,7 +250,7 @@ export function CommunityTab({
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, [composerOpen]);
+  }, [composerOpen, subTab]);
 
   useEffect(() => {
     markerRef.current?.setLngLat(pinCoords);
@@ -294,56 +326,166 @@ export function CommunityTab({
   const triggeredAlerts = enriched.filter((entry) => entry.insideRadius);
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
-      <header className="shrink-0 border-b border-border bg-background px-4 pb-3.5 pt-4">
-        <div className="mx-auto max-w-4xl">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-foreground">
-                Community &amp; Mahaprasad Alerts
-              </h1>
-              <p className="text-xs text-muted-foreground">
-                Live Bhandara menus, prasad spots &amp; hyperlocal radius
-                notifications
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setComposerOpen((v) => !v)}
-              className="h-8 rounded-lg bg-[#D9561F] px-3 text-xs font-medium text-white hover:bg-[#c24a18]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{composerOpen ? 'Close Form' : 'Post Mahaprasad'}</span>
-            </Button>
-          </div>
+    <div className="flex flex-1 flex-col overflow-hidden bg-background">
+      <Tabs
+        value={subTab}
+        onValueChange={(v) => {
+          if (v === 'clubs' || v === 'chat' || v === 'alerts') {
+            setSubTab(v);
+          }
+        }}
+        className="flex flex-1 flex-col gap-0 overflow-hidden"
+      >
+        <header className="shrink-0 border-b border-border bg-card px-4 pb-3 pt-3.5">
+          <div className="mx-auto max-w-4xl">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-semibold tracking-tight text-foreground">
+                    Nagpur Communities
+                  </h1>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-md bg-[#2E2A5B]/10 text-[10px] font-semibold text-[#2E2A5B]"
+                  >
+                    {joinedClubIds.length} Joined
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Join local Strava-style clubs, chat in real time, plan events
+                  &amp; track Mahaprasad
+                </p>
+              </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-muted-foreground">
-              Test alert radius at:
-            </span>
-            {NAGPUR_ANCHORS.map((anchor) => {
-              const active = anchorId === anchor.id;
-              return (
+              {subTab === 'alerts' ? (
                 <Button
-                  key={anchor.id}
                   type="button"
-                  size="xs"
-                  variant={active ? 'default' : 'outline'}
-                  onClick={() => onSelectAnchor(anchor.id)}
-                  className="h-6 rounded-md px-2.5 text-[11px] font-medium"
+                  size="sm"
+                  onClick={() => setComposerOpen((v) => !v)}
+                  className="h-8 rounded-lg bg-[#D9561F] px-3 text-xs font-semibold text-white hover:bg-[#c24a18]"
                 >
-                  {anchor.label.split(' / ')[0]}
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{composerOpen ? 'Close Form' : 'Post Mahaprasad'}</span>
                 </Button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    setSubTab(subTab === 'clubs' ? 'chat' : 'clubs')
+                  }
+                  className="h-8 rounded-lg px-3 text-xs font-semibold"
+                >
+                  {subTab === 'clubs' ? (
+                    <>
+                      <MessageSquare className="h-3.5 w-3.5 text-[#D9561F]" />
+                      <span>Open Group Chat</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trophy className="h-3.5 w-3.5 text-[#D9561F]" />
+                      <span>Browse All Clubs</span>
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
 
-      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
-        <div className="@container mx-auto max-w-4xl space-y-4">
-          {/* Live Radius Notification Alert */}
+            <TabsList className="mt-3 grid h-9 w-full grid-cols-3 rounded-lg bg-muted p-1">
+              <TabsTrigger
+                value="clubs"
+                className="gap-1.5 rounded-md text-xs font-semibold"
+              >
+                <Trophy className="h-3.5 w-3.5" />
+                <span>Clubs ({groups.length})</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="chat"
+                className="gap-1.5 rounded-md text-xs font-semibold"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Group Chat</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="alerts"
+                className="gap-1.5 rounded-md text-xs font-semibold"
+              >
+                <BellRing className="h-3.5 w-3.5" />
+                <span>Mahaprasad</span>
+                {triggeredAlerts.length > 0 && (
+                  <Badge className="h-4 min-w-4 rounded-sm bg-[#D9561F] px-1 text-[10px] font-bold text-white">
+                    {triggeredAlerts.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-y-auto bg-muted/25 p-3.5 sm:p-5">
+          <div className="@container mx-auto max-w-4xl">
+            <TabsContent value="clubs" className="mt-0">
+              <CommunityClubsPanel
+                groups={groups}
+                joinedClubIds={joinedClubIds}
+                messages={clubMessages}
+                onToggleJoin={onToggleJoinClub}
+                onOpenChat={(groupId) => {
+                  setActiveChatGroupId(groupId);
+                  setSubTab('chat');
+                }}
+                onCreateClub={(group) => {
+                  onCreateClub(group);
+                  setActiveChatGroupId(group.id);
+                  setSubTab('chat');
+                }}
+                onViewOnMap={onViewOnMap}
+              />
+            </TabsContent>
+
+            <TabsContent value="chat" className="mt-0">
+              <CommunityChatPanel
+                groups={groups}
+                activeGroupId={activeChatGroupId}
+                joinedClubIds={joinedClubIds}
+                messages={clubMessages}
+                spots={spots}
+                onSelectGroup={setActiveChatGroupId}
+                onToggleJoin={onToggleJoinClub}
+                onSendMessage={onSendClubMessage}
+                onTogglePlanJoin={onToggleChatPlanJoin}
+                onViewOnMap={onViewOnMap}
+              />
+            </TabsContent>
+
+            <TabsContent value="alerts" className="mt-0 space-y-4">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-3 shadow-2xs">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Test alert radius at:
+                </span>
+                {NAGPUR_ANCHORS.map((anchor) => {
+                  const active = anchorId === anchor.id;
+                  return (
+                    <Button
+                      key={anchor.id}
+                      type="button"
+                      size="xs"
+                      variant={active ? 'default' : 'outline'}
+                      onClick={() => onSelectAnchor(anchor.id)}
+                      className={`h-6 rounded-md px-2.5 text-[11px] font-medium ${
+                        active
+                          ? 'bg-[#D6246E] text-white hover:bg-[#b51c5b]'
+                          : ''
+                      }`}
+                    >
+                      {anchor.label.split(' / ')[0]}
+                    </Button>
+                  );
+                })}
+              </div>
+
+              {/* Live Radius Notification Alert */}
           {triggeredAlerts.length > 0 ? (
             <Alert className="rounded-xl border-[#D9561F]/30 bg-gradient-to-r from-[#FFF5F0] to-card p-4 shadow-xs">
               <BellRing className="size-5 text-[#D9561F]" />
@@ -703,8 +845,10 @@ export function CommunityTab({
               );
             })}
           </div>
+          </TabsContent>
         </div>
       </div>
+      </Tabs>
     </div>
   );
 }

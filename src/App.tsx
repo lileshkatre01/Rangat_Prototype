@@ -47,7 +47,9 @@ import { PlaceDetailSheet } from './components/PlaceDetailSheet';
 import { PlansTab } from './components/PlansTab';
 import { SmartImage } from './components/SmartImage';
 import {
+  COMMUNITY_INITIAL_MESSAGES,
   COMMUNITY_SAMPLE_BROADCASTS,
+  COMMUNITY_SAMPLE_GROUPS,
   broadcastToDiscoveryItem,
 } from './data/communitySeed';
 import {
@@ -60,15 +62,21 @@ import {
   demoRepository,
   loadCheckedInIds,
   loadCheeredIds,
+  loadClubMessages,
   loadCommunityBroadcasts,
+  loadCustomClubs,
   loadCustomSpots,
+  loadJoinedClubIds,
   loadMoments,
   loadPlans,
   loadSavedItemIds,
   persistCheckedInIds,
   persistCheeredIds,
+  persistClubMessages,
   persistCommunityBroadcasts,
+  persistCustomClubs,
   persistCustomSpots,
+  persistJoinedClubIds,
   persistMoments,
   persistPlans,
   persistSavedItemIds,
@@ -78,6 +86,8 @@ import {
 import type {
   Category,
   CommunityBroadcast,
+  CommunityChatMessage,
+  CommunityGroup,
   DiscoveryItem,
   LngLat,
   ModerationCase,
@@ -146,6 +156,15 @@ export function App() {
   const [communityBroadcasts, setCommunityBroadcasts] = useState<
     CommunityBroadcast[]
   >(() => loadCommunityBroadcasts());
+  const [customClubs, setCustomClubs] = useState<CommunityGroup[]>(() =>
+    loadCustomClubs(),
+  );
+  const [joinedClubIds, setJoinedClubIds] = useState<string[]>(() =>
+    loadJoinedClubIds(),
+  );
+  const [clubMessages, setClubMessages] = useState<CommunityChatMessage[]>(() =>
+    loadClubMessages(),
+  );
   const [preselectedPlanSpotId, setPreselectedPlanSpotId] = useState<
     string | null
   >(null);
@@ -183,6 +202,11 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const allCommunityGroups = useMemo(
+    () => [...customClubs, ...COMMUNITY_SAMPLE_GROUPS],
+    [customClubs],
+  );
 
   const communitySpots = useMemo(
     () => communityBroadcasts.map(broadcastToDiscoveryItem),
@@ -569,10 +593,94 @@ export function App() {
     }
   };
 
+  const handleToggleJoinClub = (groupId: string) => {
+    setJoinedClubIds((prev) => {
+      const joining = !prev.includes(groupId);
+      const next = joining
+        ? [...prev, groupId]
+        : prev.filter((id) => id !== groupId);
+      persistJoinedClubIds(next);
+      const grp = allCommunityGroups.find((g) => g.id === groupId);
+      if (grp) {
+        toast.success(
+          joining
+            ? `Joined ${grp.name}! Jump into Group Chat anytime.`
+            : `Left ${grp.name}.`,
+        );
+      }
+      return next;
+    });
+  };
+
+  const handleCreateClub = (group: CommunityGroup) => {
+    setCustomClubs((prev) => {
+      const next = [group, ...prev];
+      persistCustomClubs(next);
+      return next;
+    });
+    setJoinedClubIds((prev) => {
+      const next = prev.includes(group.id) ? prev : [group.id, ...prev];
+      persistJoinedClubIds(next);
+      return next;
+    });
+    toast.success(`Launched "${group.name}" & opened your club chat!`);
+  };
+
+  const handleSendClubMessage = (
+    groupId: string,
+    text: string,
+    attachedPlan?: CommunityChatMessage['attachedPlan'],
+  ) => {
+    const newMsg: CommunityChatMessage = {
+      id: `msg-${Date.now()}`,
+      groupId,
+      senderName: 'Aarav Kulkarni (You)',
+      senderInitials: 'AK',
+      senderRole: 'Member',
+      text,
+      minutesAgo: 0,
+      isMe: true,
+      attachedPlan,
+    };
+    setClubMessages((prev) => {
+      const next = [newMsg, ...prev];
+      persistClubMessages(next);
+      return next;
+    });
+    if (attachedPlan) {
+      toast.success(`Meetup plan "${attachedPlan.title}" shared to chat!`);
+    }
+  };
+
+  const handleToggleChatPlanJoin = (messageId: string) => {
+    setClubMessages((prev) => {
+      const next = prev.map((m) => {
+        if (m.id !== messageId || !m.attachedPlan) return m;
+        const joining = !m.attachedPlan.userJoined;
+        return {
+          ...m,
+          attachedPlan: {
+            ...m.attachedPlan,
+            userJoined: joining,
+            goingCount: Math.max(
+              1,
+              m.attachedPlan.goingCount + (joining ? 1 : -1),
+            ),
+          },
+        };
+      });
+      persistClubMessages(next);
+      return next;
+    });
+  };
+
   const handleResetDemo = () => {
     resetAllDemoStorage();
     setCustomSpots([]);
     setCommunityBroadcasts(COMMUNITY_SAMPLE_BROADCASTS);
+    setCustomClubs([]);
+    setJoinedClubIds(['club-marathon', 'club-mahaprasad', 'club-running']);
+    setClubMessages(COMMUNITY_INITIAL_MESSAGES);
     setMoments(NAGPUR_SAMPLE_MOMENTS);
     setPlans(NAGPUR_SAMPLE_PLANS);
     setSavedIds(['ngp-futala-chaupati', 'ngp-shobha-yatra']);
@@ -586,12 +694,34 @@ export function App() {
       open={commandOpen}
       onOpenChange={setCommandOpen}
       title="Search Nagpur"
-      description="Jump to any spot, Mahaprasad Bhandara, or Festival route"
+      description="Jump to any spot, Nagpur club, Mahaprasad Bhandara, or Festival route"
     >
       <Command className="rounded-xl">
-        <CommandInput placeholder="Search Futala, Mahaprasad, Shobha Yatra, VNIT…" />
+        <CommandInput placeholder="Search Futala, Marathon club, Mahaprasad, Swimming, VNIT…" />
         <CommandList>
-          <CommandEmpty>No Nagpur places found.</CommandEmpty>
+          <CommandEmpty>No Nagpur places or clubs found.</CommandEmpty>
+          <CommandGroup heading="Nagpur Strava-Style Clubs">
+            {allCommunityGroups.map((g) => (
+              <CommandItem
+                key={g.id}
+                value={`${g.name} ${g.type} ${g.areaName}`}
+                onSelect={() => {
+                  setCommandOpen(false);
+                  setFestivalGuide({ open: false });
+                  setActiveTab('community');
+                }}
+              >
+                <Flame
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: g.accentHex }}
+                />
+                <span>{g.name}</span>
+                <span className="ml-auto text-[11px] text-muted-foreground">
+                  {g.areaName}
+                </span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
           <CommandGroup heading="Community & Mahaprasad">
             {communityBroadcasts.map((b) => (
               <CommandItem
@@ -602,7 +732,7 @@ export function App() {
                   handleJumpToPlaceById(b.spotId);
                 }}
               >
-                <MapPin className="h-4 w-4 text-[#D9561F]" />
+                <MapPin className="h-4 w-4 text-[#EE5A24]" />
                 <span>{b.title}</span>
                 <span className="ml-auto text-[11px] text-muted-foreground">
                   {b.areaName}
@@ -726,14 +856,15 @@ export function App() {
               size="sm"
               onClick={() => setCommandOpen(true)}
               aria-label="Quick Search Nagpur (Ctrl+K)"
-              className="h-8 justify-between gap-2 rounded-lg bg-muted/40 px-2.5 text-xs font-normal text-muted-foreground lg:w-44 xl:w-52"
+              className="h-8 shrink-0 justify-between gap-2 rounded-lg bg-muted/50 px-2.5 text-xs font-normal text-muted-foreground lg:w-44 xl:w-52"
             >
               <span className="flex items-center gap-1.5 truncate">
                 <Search className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden lg:inline truncate">Search Nagpur…</span>
               </span>
-              <kbd className="pointer-events-none hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground lg:inline-flex">
-                ⌘K
+              <kbd className="pointer-events-none hidden shrink-0 items-center gap-0.5 rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground md:inline-flex">
+                <span>⌘</span>
+                <span>K</span>
               </kbd>
             </Button>
 
@@ -1018,11 +1149,19 @@ export function App() {
             ) : activeTab === 'community' ? (
               <CommunityTab
                 broadcasts={communityBroadcasts}
+                groups={allCommunityGroups}
+                joinedClubIds={joinedClubIds}
+                clubMessages={clubMessages}
+                spots={allSpots}
                 anchorId={anchorId}
                 anchorCoordinates={activeAnchor.coordinates}
                 anchorLabel={activeAnchor.label}
                 onSelectAnchor={handleSelectAnchor}
                 onPublishBroadcast={handlePublishBroadcast}
+                onToggleJoinClub={handleToggleJoinClub}
+                onCreateClub={handleCreateClub}
+                onSendClubMessage={handleSendClubMessage}
+                onToggleChatPlanJoin={handleToggleChatPlanJoin}
                 onViewOnMap={handleJumpToPlaceById}
               />
             ) : (
@@ -1067,9 +1206,9 @@ export function App() {
           type="button"
           variant="outline"
           onClick={() => setMobilePreview(false)}
-          className="fixed right-5 top-5 z-50 rounded-lg bg-background/95 px-3.5 text-xs font-medium shadow-md backdrop-blur"
+          className="fixed right-5 top-5 z-50 rounded-lg border-border bg-card/95 px-3.5 text-xs font-semibold text-foreground shadow-md backdrop-blur"
         >
-          <Monitor className="h-3.5 w-3.5" />
+          <Monitor className="h-3.5 w-3.5 text-[#EE5A24]" />
           <span>Back to Full Map</span>
         </Button>
       )}
@@ -1205,11 +1344,19 @@ export function App() {
             {activeTab === 'community' && (
               <CommunityTab
                 broadcasts={communityBroadcasts}
+                groups={allCommunityGroups}
+                joinedClubIds={joinedClubIds}
+                clubMessages={clubMessages}
+                spots={allSpots}
                 anchorId={anchorId}
                 anchorCoordinates={activeAnchor.coordinates}
                 anchorLabel={activeAnchor.label}
                 onSelectAnchor={handleSelectAnchor}
                 onPublishBroadcast={handlePublishBroadcast}
+                onToggleJoinClub={handleToggleJoinClub}
+                onCreateClub={handleCreateClub}
+                onSendClubMessage={handleSendClubMessage}
+                onToggleChatPlanJoin={handleToggleChatPlanJoin}
                 onViewOnMap={handleJumpToPlaceById}
               />
             )}

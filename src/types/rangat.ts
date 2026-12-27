@@ -24,6 +24,57 @@ export type NavTab = 'map' | 'feed' | 'add' | 'plans' | 'community' | 'me';
 
 export type CommunityRadiusM = 500 | 1000 | 2000 | 5000;
 
+export type CommunityType =
+  | 'marathon'
+  | 'mahaprasad'
+  | 'running'
+  | 'swimming'
+  | 'gym'
+  | 'trekking';
+
+export interface CommunityGroup {
+  id: string;
+  name: string;
+  tagline: string;
+  type: CommunityType;
+  areaName: string;
+  coordinates: LngLat;
+  coverImageUrl: string;
+  fallbackImageUrl: string;
+  accentHex: string;
+  memberCount: number;
+  weeklyActiveLabel: string;
+  challengeTitle: string;
+  challengeTargetLabel: string;
+  challengeProgressPct: number;
+  nextEventTitle: string;
+  nextEventTime: string;
+  nextEventSpotId?: string;
+  nextEventMeetPoint: string;
+  isSampleData: true;
+}
+
+export interface CommunityChatPlanAttachment {
+  title: string;
+  spotId?: string;
+  placeTitle: string;
+  meetTimeLabel: string;
+  goingCount: number;
+  userJoined?: boolean;
+}
+
+export interface CommunityChatMessage {
+  id: string;
+  groupId: string;
+  senderName: string;
+  senderInitials: string;
+  senderRole?: string;
+  text: string;
+  minutesAgo: number;
+  isMe?: boolean;
+  attachedPlan?: CommunityChatPlanAttachment;
+}
+
 export interface CommunityBroadcast {
   id: string;
   spotId: string;
