@@ -56,10 +56,10 @@ export function FeedTab({
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
-      <header className="shrink-0 border-b border-border bg-card px-4 pb-3 pt-4">
+      <header className="shrink-0 border-b border-border bg-background px-4 pb-3 pt-4">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-foreground">
+            <h1 className="text-lg font-semibold tracking-tight text-foreground">
               Moments in Nagpur
             </h1>
             <p className="text-xs text-muted-foreground">
@@ -68,8 +68,9 @@ export function FeedTab({
           </div>
           <Button
             type="button"
+            size="sm"
             onClick={onOpenAddMoment}
-            className="rounded-full bg-[#D9561F] px-4 text-xs font-bold text-white hover:bg-[#c24a18]"
+            className="h-8 rounded-lg bg-[#D9561F] px-3 text-xs font-medium text-white hover:bg-[#c24a18]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Share Moment</span>
@@ -77,44 +78,50 @@ export function FeedTab({
         </div>
 
         <div className="no-scrollbar mx-auto mt-3 flex max-w-2xl items-center gap-1.5 overflow-x-auto pb-0.5">
-          <Badge
-            render={<button type="button" onClick={() => setFilterCat('all')} />}
+          <Button
+            type="button"
+            size="xs"
             variant={filterCat === 'all' ? 'default' : 'outline'}
-            className="h-6 cursor-pointer px-3 text-xs font-semibold"
+            onClick={() => setFilterCat('all')}
+            className="h-7 rounded-md px-2.5 text-xs font-medium"
           >
             All ({activeMoments.length})
-          </Badge>
+          </Button>
           {ALL_CATEGORIES.map((cat) => {
             const meta = CATEGORY_META[cat];
             const { Icon } = meta;
             const active = filterCat === cat;
             return (
-              <Badge
+              <Button
                 key={cat}
-                render={
-                  <button type="button" onClick={() => setFilterCat(cat)} />
-                }
+                type="button"
+                size="xs"
                 variant={active ? 'default' : 'outline'}
-                className="h-6 cursor-pointer gap-1.5 px-3 text-xs font-semibold"
+                onClick={() => setFilterCat(cat)}
+                className="h-7 gap-1.5 rounded-md px-2.5 text-xs font-medium"
                 style={
                   active
-                    ? { backgroundColor: meta.colorHex, color: '#FFFFFF' }
+                    ? {
+                        backgroundColor: meta.colorHex,
+                        borderColor: meta.colorHex,
+                        color: '#FFFFFF',
+                      }
                     : undefined
                 }
               >
                 <Icon className="h-3 w-3" />
                 <span>{meta.label}</span>
-              </Badge>
+              </Button>
             );
           })}
         </div>
       </header>
 
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
-        <div className="mx-auto max-w-2xl space-y-5">
+        <div className="mx-auto max-w-2xl space-y-4">
           {visibleMoments.length === 0 ? (
-            <Card className="p-8 text-center">
-              <p className="text-sm font-bold text-foreground">
+            <Card className="rounded-xl p-8 text-center shadow-xs">
+              <p className="text-sm font-semibold text-foreground">
                 No moments in this category yet
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -122,8 +129,9 @@ export function FeedTab({
               </p>
               <Button
                 type="button"
+                size="sm"
                 onClick={onOpenAddMoment}
-                className="mx-auto mt-4 rounded-full px-5 text-xs font-bold"
+                className="mx-auto mt-4 rounded-lg px-4 text-xs font-medium"
               >
                 Post a Moment
               </Button>
@@ -146,7 +154,7 @@ export function FeedTab({
               return (
                 <Card
                   key={moment.id}
-                  className="gap-0 overflow-hidden rounded-3xl py-0 shadow-xs transition hover:shadow-md"
+                  className="gap-0 overflow-hidden rounded-xl border border-border py-0 shadow-xs transition hover:shadow-sm"
                 >
                   <CardHeader className="flex flex-row items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2.5">
@@ -227,14 +235,14 @@ export function FeedTab({
 
                   <Separator />
 
-                  <CardFooter className="justify-between bg-transparent px-4 py-2.5">
-                    <div className="flex items-center gap-2">
+                  <CardFooter className="justify-between border-t border-border bg-muted/20 px-4 py-2">
+                    <div className="flex items-center gap-1.5">
                       <Button
                         type="button"
                         size="sm"
                         variant={cheered ? 'secondary' : 'ghost'}
                         onClick={() => onToggleCheer(moment.id)}
-                        className={`rounded-full text-xs font-bold ${
+                        className={`h-8 rounded-lg text-xs font-medium ${
                           cheered
                             ? 'bg-[#D9561F]/12 text-[#D9561F] hover:bg-[#D9561F]/20'
                             : ''
@@ -252,7 +260,7 @@ export function FeedTab({
                           size="sm"
                           variant={saved ? 'secondary' : 'ghost'}
                           onClick={() => onToggleSavePlace(moment.placeId!)}
-                          className={`rounded-full text-xs font-bold ${
+                          className={`h-8 rounded-lg text-xs font-medium ${
                             saved
                               ? 'bg-[#B33A62]/12 text-[#962B4E] hover:bg-[#B33A62]/20'
                               : ''
@@ -274,7 +282,7 @@ export function FeedTab({
                         onReportMoment(moment.id, moment.placeTitle)
                       }
                       title="Report content"
-                      className="rounded-full text-muted-foreground"
+                      className="h-8 w-8 rounded-lg text-muted-foreground"
                     >
                       <Flag className="h-3.5 w-3.5" />
                     </Button>

@@ -24,17 +24,17 @@ export function NearbyListDrawer({
 }: NearbyListDrawerProps) {
   return (
     <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-20 sm:inset-x-3">
-      <Card className="pointer-events-auto gap-0 overflow-hidden rounded-2xl bg-card/96 py-0 shadow-xl backdrop-blur-md">
+      <Card className="pointer-events-auto gap-0 overflow-hidden rounded-xl border border-border bg-card/98 py-0 shadow-lg backdrop-blur-md">
         <button
           type="button"
           onClick={onToggleExpand}
-          className="flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-muted/50"
+          className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-muted/50"
         >
           <div className="flex items-center gap-2">
-            <Badge className="h-5 min-w-5 justify-center px-1.5 text-[11px] font-bold">
+            <Badge className="h-5 min-w-5 justify-center rounded-md px-1.5 text-[11px] font-bold">
               {results.length}
             </Badge>
-            <span className="text-xs font-bold text-foreground">
+            <span className="text-xs font-semibold tracking-tight text-foreground">
               {results.length === 1 ? 'place' : 'places'} around {anchorLabel}
             </span>
           </div>
@@ -70,7 +70,7 @@ export function NearbyListDrawer({
                         src={item.imageUrl}
                         fallbackSrc={item.fallbackImageUrl}
                         alt={item.title}
-                        className="h-12 w-14 shrink-0 rounded-xl"
+                        className="h-12 w-14 shrink-0 rounded-lg border border-border"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">

@@ -33,7 +33,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="Primary navigation"
-      className="z-30 grid h-16 shrink-0 grid-cols-6 border-t border-slate-200 bg-white px-0.5"
+      className="z-30 grid h-16 shrink-0 grid-cols-6 border-t border-border bg-background px-0.5"
     >
       {TABS.map((tab) => {
         const Icon = tab.icon;
@@ -43,14 +43,14 @@ export function BottomNav({
             key={tab.id}
             type="button"
             onClick={() => onChangeTab(tab.id)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold tracking-tight transition ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-tight transition ${
               isActive
-                ? 'text-[#2E2A5B]'
-                : 'text-slate-500 hover:text-[#2E2A5B]'
+                ? 'font-semibold text-primary'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {isActive && (
-              <span className="absolute top-0 h-0.5 w-7 rounded-b-full bg-[#D9561F]" />
+              <span className="absolute top-0 h-0.5 w-8 rounded-b-sm bg-[#D9561F]" />
             )}
             <span className="relative">
               <Icon

@@ -156,11 +156,11 @@ export function PlansTab({
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
-      <header className="shrink-0 border-b border-border bg-card px-4 pb-3.5 pt-4">
+      <header className="shrink-0 border-b border-border bg-background px-4 pb-3.5 pt-4">
         <div className="mx-auto max-w-2xl">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-foreground">
+              <h1 className="text-lg font-semibold tracking-tight text-foreground">
                 Group Plans
               </h1>
               <p className="text-xs text-muted-foreground">
@@ -169,11 +169,12 @@ export function PlansTab({
             </div>
             <Button
               type="button"
+              size="sm"
               onClick={() => {
                 setComposerOpen((prev) => !prev);
                 if (composerOpen) onClearPreselectedSpot();
               }}
-              className="rounded-full px-4 text-xs font-bold"
+              className="h-8 rounded-lg px-3 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{composerOpen ? 'Close' : 'New Plan'}</span>
@@ -182,15 +183,15 @@ export function PlansTab({
 
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             onClick={onOpenFestivalTeaser}
-            className="mt-3 h-10 w-full justify-between rounded-2xl bg-[#D9561F]/10 px-3.5 text-xs font-bold text-[#B24112] hover:bg-[#D9561F]/16"
+            className="mt-3 h-9 w-full justify-between rounded-lg border-[#D9561F]/25 bg-[#D9561F]/8 px-3 text-xs font-medium text-[#B24112] hover:bg-[#D9561F]/14"
           >
             <span className="flex items-center gap-2">
               <Flame className="h-4 w-4 text-[#D9561F]" />
               <span>Ram Navami Shobha Yatra Live Guide</span>
             </span>
-            <span className="text-xs font-extrabold">Open Guide</span>
+            <span className="text-xs font-semibold">Open Guide</span>
           </Button>
         </div>
       </header>
@@ -198,10 +199,10 @@ export function PlansTab({
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
         <div className="mx-auto max-w-2xl space-y-4">
           {composerOpen && (
-            <Card className="rounded-3xl border-primary/20 py-0 shadow-md">
+            <Card className="rounded-xl border-primary/25 py-0 shadow-sm">
               <CardContent className="p-5">
                 <form onSubmit={handleSubmit} className="space-y-3">
-                  <h2 className="text-sm font-extrabold text-foreground">
+                  <h2 className="text-sm font-semibold text-foreground">
                     Create a Meetup Card
                   </h2>
 
@@ -353,12 +354,12 @@ export function PlansTab({
             const showingWhatsapp = previewWhatsappId === plan.id;
 
             return (
-              <Card key={plan.id} className="rounded-3xl py-0 shadow-xs">
+              <Card key={plan.id} className="rounded-xl py-0 shadow-xs">
                 <CardContent className="p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge
                       variant="secondary"
-                      className={`h-6 gap-1.5 px-2.5 text-[11px] font-bold ${
+                      className={`h-6 gap-1.5 rounded-md px-2 text-[11px] font-semibold ${
                         isConfirmed
                           ? 'bg-[#0F7A6C]/12 text-[#0B6156]'
                           : 'bg-[#D9561F]/12 text-[#B24112]'
@@ -373,9 +374,9 @@ export function PlansTab({
                         ? `Plan on · ${inReplies.length}/${plan.minCrew} going`
                         : `Waiting for ${plan.minCrew - inReplies.length} more (${inReplies.length}/${plan.minCrew})`}
                     </Badge>
-                    <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                    <Badge variant="outline" className="rounded-md font-mono text-[10px]">
                       #{plan.shareCode}
-                    </span>
+                    </Badge>
                   </div>
 
                   <Progress
@@ -487,7 +488,7 @@ export function PlansTab({
                   <Separator className="my-3" />
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-muted-foreground">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                       Your RSVP
                     </span>
                     <div className="flex gap-1">
@@ -497,7 +498,7 @@ export function PlansTab({
                           type="button"
                           size="xs"
                           variant={
-                            currentNote === chip ? 'default' : 'secondary'
+                            currentNote === chip ? 'default' : 'outline'
                           }
                           onClick={() => {
                             setSelectedNoteChip((prev) => ({
@@ -508,7 +509,7 @@ export function PlansTab({
                               onUpdateMyReply(plan.id, myReply.status, chip);
                             }
                           }}
-                          className="rounded-full px-2.5 text-[10px] font-semibold"
+                          className="h-6 rounded-md px-2 text-[10px] font-medium"
                         >
                           {chip}
                         </Button>
@@ -544,11 +545,11 @@ export function PlansTab({
                         <Button
                           key={opt.status}
                           type="button"
-                          variant={active ? 'default' : 'secondary'}
+                          variant={active ? 'default' : 'outline'}
                           onClick={() =>
                             onUpdateMyReply(plan.id, opt.status, currentNote)
                           }
-                          className={`h-9 rounded-xl text-xs font-bold ${
+                          className={`h-8 rounded-lg text-xs font-medium ${
                             active ? opt.activeCls : ''
                           }`}
                         >
@@ -562,7 +563,7 @@ export function PlansTab({
                     <Button
                       type="button"
                       onClick={() => void handleCopyInvite(plan)}
-                      className="h-9 flex-1 rounded-xl text-xs font-bold"
+                      className="h-9 flex-1 rounded-lg text-xs font-medium"
                     >
                       {isCopied ? (
                         <>
@@ -582,7 +583,7 @@ export function PlansTab({
                       onClick={() =>
                         setPreviewWhatsappId(showingWhatsapp ? null : plan.id)
                       }
-                      className="h-9 rounded-xl px-3.5 text-xs font-semibold text-[#0B6156]"
+                      className="h-9 rounded-lg px-3.5 text-xs font-medium text-[#0B6156]"
                     >
                       <MessageSquareShare className="h-3.5 w-3.5" />
                       <span>Preview</span>
@@ -590,7 +591,7 @@ export function PlansTab({
                   </div>
 
                   {showingWhatsapp && (
-                    <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-emerald-200 bg-[#E7FCEB] p-3.5 font-sans text-xs leading-relaxed text-emerald-950">
+                    <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-emerald-200 bg-[#E7FCEB] p-3.5 font-sans text-xs leading-relaxed text-emerald-950">
                       {buildWhatsAppMessage(plan)}
                     </pre>
                   )}

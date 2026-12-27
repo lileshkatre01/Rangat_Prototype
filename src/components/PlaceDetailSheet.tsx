@@ -60,20 +60,20 @@ export function PlaceDetailSheet({
 
   const wrapperClass =
     layout === 'panel'
-      ? 'flex h-full flex-col overflow-y-auto bg-card'
-      : 'absolute inset-x-2.5 bottom-2.5 z-30 max-h-[62%] overflow-y-auto rounded-2xl bg-card shadow-2xl ring-1 ring-border sm:inset-x-3';
+      ? 'flex h-full flex-col overflow-y-auto bg-background'
+      : 'absolute inset-x-2.5 bottom-2.5 z-30 max-h-[62%] overflow-y-auto rounded-xl border border-border bg-card shadow-2xl sm:inset-x-3';
 
   return (
     <div className={wrapperClass}>
       {/* Hero Photo */}
-      <div className="relative h-44 w-full shrink-0">
+      <div className="relative h-48 w-full shrink-0 border-b border-border">
         <SmartImage
           src={item.imageUrl}
           fallbackSrc={item.fallbackImageUrl}
           alt={item.title}
           className="h-full w-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/20" />
 
         {layout === 'panel' ? (
           <Button
@@ -81,10 +81,10 @@ export function PlaceDetailSheet({
             size="sm"
             variant="secondary"
             onClick={onClose}
-            className="absolute left-3 top-3 rounded-full bg-white/95 text-foreground shadow-md hover:bg-white"
+            className="absolute left-3 top-3 h-7 rounded-md border border-border/60 bg-background/95 px-2.5 text-xs font-medium text-foreground shadow-sm hover:bg-background"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>All spots</span>
+            <span>Close</span>
           </Button>
         ) : (
           <Button
@@ -93,7 +93,7 @@ export function PlaceDetailSheet({
             variant="ghost"
             onClick={onClose}
             aria-label="Close details"
-            className="absolute right-2.5 top-2.5 rounded-full bg-black/55 text-white hover:bg-black/75 hover:text-white"
+            className="absolute right-2.5 top-2.5 rounded-md bg-black/55 text-white hover:bg-black/75 hover:text-white"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -102,7 +102,7 @@ export function PlaceDetailSheet({
         {layout === 'panel' && (
           <Badge
             variant="secondary"
-            className="absolute right-3 top-3 bg-white/92 text-[#0B6156] shadow-xs"
+            className="absolute right-3 top-3 rounded-md border border-border/60 bg-background/95 text-[#0B6156] shadow-xs"
           >
             <Clock className="h-3 w-3" />
             {formatFreshness(item.freshnessMinutesAgo)}
@@ -112,17 +112,17 @@ export function PlaceDetailSheet({
         <div className="absolute inset-x-3.5 bottom-3 text-white">
           <div className="flex items-center gap-2">
             <Badge
-              className="border-0 text-white"
+              className="rounded-md border-0 text-white"
               style={{ backgroundColor: meta.colorHex }}
             >
               <Icon className="h-3 w-3" />
               {meta.label}
             </Badge>
-            <span className="text-[11px] font-semibold text-white/90">
+            <span className="text-[11px] font-medium text-white/90">
               {priceLabel}
             </span>
           </div>
-          <h2 className="mt-1 text-base font-extrabold leading-snug drop-shadow-xs">
+          <h2 className="mt-1.5 text-base font-semibold leading-snug tracking-tight drop-shadow-xs">
             {item.title}
           </h2>
           <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/90">
@@ -134,58 +134,57 @@ export function PlaceDetailSheet({
         </div>
       </div>
 
-      <div className="space-y-3.5 p-4">
+      <div className="space-y-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-foreground">{item.startsLabel}</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-[#0F7A6C]">
-            <Users className="h-3.5 w-3.5" />
-            {item.activeCount + (isCheckedIn ? 1 : 0)} people active
-          </span>
+          <span className="font-semibold text-foreground">{item.startsLabel}</span>
+          <Badge
+            variant="secondary"
+            className="rounded-md bg-[#0F7A6C]/10 font-medium text-[#0B6156]"
+          >
+            <Users className="h-3 w-3" />
+            {item.activeCount + (isCheckedIn ? 1 : 0)} active
+          </Badge>
         </div>
-
-        <Separator />
 
         <p className="text-[13px] leading-relaxed text-muted-foreground">
           {item.description}
         </p>
 
-        <Separator />
-
-        {/* Vibe & Transit */}
-        <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="font-medium text-muted-foreground">
-              Current vibe
-            </span>
-            <span className="font-bold text-foreground">
+        {/* Quick Facts Card */}
+        <Card size="sm" className="gap-2 rounded-xl bg-muted/30 p-3 shadow-none">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Current vibe</span>
+            <span className="font-medium text-foreground">
               {item.crowd} · {item.vibe} · {item.wait}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-medium text-muted-foreground">Location</span>
-            <span className="text-right font-semibold text-foreground">
+          <Separator />
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <span className="text-muted-foreground">Location</span>
+            <span className="text-right font-medium text-foreground">
               {item.addressHint}
             </span>
           </div>
           {item.nearestMetro && (
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-medium text-muted-foreground">
-                Nearest Metro
-              </span>
-              <span className="inline-flex items-center gap-1 font-semibold text-[#0B6156]">
-                <TrainFront className="h-3.5 w-3.5" />
-                {item.nearestMetro}
-              </span>
-            </div>
+            <>
+              <Separator />
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-muted-foreground">Nearest Metro</span>
+                <span className="inline-flex items-center gap-1 font-medium text-[#0B6156]">
+                  <TrainFront className="h-3.5 w-3.5" />
+                  {item.nearestMetro}
+                </span>
+              </div>
+            </>
           )}
-        </div>
+        </Card>
 
         {/* Linked Live Moments */}
         {spotMoments.length > 0 && (
           <Card
             size="sm"
             onClick={onOpenFeedSpot}
-            className="cursor-pointer flex-row items-center justify-between p-2.5 transition hover:bg-muted/50"
+            className="cursor-pointer flex-row items-center justify-between rounded-xl p-2.5 transition hover:border-primary/40 hover:bg-muted/40"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <SmartImage
@@ -194,10 +193,10 @@ export function PlaceDetailSheet({
                   spotMoments[0].fallbackImageUrl ?? item.fallbackImageUrl
                 }
                 alt={spotMoments[0].placeTitle}
-                className="h-10 w-12 shrink-0 rounded-lg"
+                className="h-10 w-12 shrink-0 rounded-md border border-border"
               />
               <div className="min-w-0">
-                <p className="text-xs font-bold text-foreground">
+                <p className="text-xs font-semibold text-foreground">
                   {spotMoments.length} recent photo
                   {spotMoments.length > 1 ? 's' : ''} here
                 </p>
@@ -206,7 +205,7 @@ export function PlaceDetailSheet({
                 </p>
               </div>
             </div>
-            <span className="shrink-0 text-xs font-bold text-[#0F7A6C]">
+            <span className="shrink-0 text-xs font-semibold text-[#0F7A6C]">
               View
             </span>
           </Card>
@@ -217,7 +216,7 @@ export function PlaceDetailSheet({
           <Button
             type="button"
             onClick={() => onOpenFestivalGuide(item.festivalId)}
-            className="h-10 w-full justify-between rounded-xl bg-[#D9561F] px-4 text-xs font-bold text-white hover:bg-[#c24a18]"
+            className="h-9 w-full justify-between rounded-lg bg-[#D9561F] px-3 text-xs font-semibold text-white hover:bg-[#c24a18]"
           >
             <span className="flex items-center gap-2">
               <Flame className="h-4 w-4" />
@@ -232,11 +231,11 @@ export function PlaceDetailSheet({
           <Button
             type="button"
             onClick={() => onCheckIn(item.id)}
-            variant={isCheckedIn ? 'default' : 'secondary'}
-            className={`h-10 rounded-xl text-xs font-bold ${
+            variant={isCheckedIn ? 'default' : 'outline'}
+            className={`h-9 rounded-lg text-xs font-medium ${
               isCheckedIn
                 ? 'bg-[#0F7A6C] text-white hover:bg-[#0c6559]'
-                : 'bg-[#0F7A6C]/10 text-[#0B6156] hover:bg-[#0F7A6C]/20'
+                : ''
             }`}
           >
             <CheckCircle2 className="h-4 w-4" />
@@ -246,7 +245,7 @@ export function PlaceDetailSheet({
           <Button
             type="button"
             onClick={() => onOpenPlans(item.id)}
-            className="h-10 rounded-xl text-xs font-bold"
+            className="h-9 rounded-lg text-xs font-medium"
           >
             <CalendarPlus className="h-4 w-4" />
             <span>Make a Plan</span>
@@ -256,7 +255,7 @@ export function PlaceDetailSheet({
             type="button"
             variant="outline"
             onClick={() => onToggleSave(item.id)}
-            className={`h-10 rounded-xl text-xs font-bold ${
+            className={`h-9 rounded-lg text-xs font-medium ${
               isSaved
                 ? 'border-[#B33A62]/40 bg-[#B33A62]/8 text-[#962B4E]'
                 : ''
@@ -271,7 +270,7 @@ export function PlaceDetailSheet({
           <Button
             variant="outline"
             nativeButton={false}
-            className="h-10 rounded-xl text-xs font-bold"
+            className="h-9 rounded-lg text-xs font-medium"
             render={
               <a
                 href={buildGoogleMapsDirectionsUrl(item.coordinates)}

@@ -75,9 +75,9 @@ export function ModerationModal({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-md">
+      <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-md">
         <DialogHeader className="border-b border-border px-4 py-3.5 pr-10">
-          <DialogTitle className="flex items-center gap-2 text-sm font-extrabold text-primary">
+          <DialogTitle className="flex items-center gap-2 text-sm font-semibold text-primary">
             <ShieldCheck className="h-4 w-4" />
             <span>Safety &amp; Moderation Flow</span>
           </DialogTitle>

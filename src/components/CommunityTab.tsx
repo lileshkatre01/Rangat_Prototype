@@ -295,11 +295,11 @@ export function CommunityTab({
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-muted/40">
-      <header className="shrink-0 border-b border-border bg-card px-4 pb-3.5 pt-4">
+      <header className="shrink-0 border-b border-border bg-background px-4 pb-3.5 pt-4">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-foreground">
+              <h1 className="text-lg font-semibold tracking-tight text-foreground">
                 Community &amp; Mahaprasad Alerts
               </h1>
               <p className="text-xs text-muted-foreground">
@@ -309,8 +309,9 @@ export function CommunityTab({
             </div>
             <Button
               type="button"
+              size="sm"
               onClick={() => setComposerOpen((v) => !v)}
-              className="rounded-full bg-[#D9561F] px-4 text-xs font-bold text-white hover:bg-[#c24a18]"
+              className="h-8 rounded-lg bg-[#D9561F] px-3 text-xs font-medium text-white hover:bg-[#c24a18]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{composerOpen ? 'Close Form' : 'Post Mahaprasad'}</span>
@@ -318,7 +319,7 @@ export function CommunityTab({
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold text-muted-foreground">
+            <span className="text-[11px] font-medium text-muted-foreground">
               Test alert radius at:
             </span>
             {NAGPUR_ANCHORS.map((anchor) => {
@@ -328,9 +329,9 @@ export function CommunityTab({
                   key={anchor.id}
                   type="button"
                   size="xs"
-                  variant={active ? 'default' : 'secondary'}
+                  variant={active ? 'default' : 'outline'}
                   onClick={() => onSelectAnchor(anchor.id)}
-                  className="rounded-full px-2.5 text-[11px] font-semibold"
+                  className="h-6 rounded-md px-2.5 text-[11px] font-medium"
                 >
                   {anchor.label.split(' / ')[0]}
                 </Button>
@@ -344,22 +345,22 @@ export function CommunityTab({
         <div className="mx-auto max-w-4xl space-y-4">
           {/* Live Radius Notification Alert */}
           {triggeredAlerts.length > 0 ? (
-            <Alert className="rounded-3xl border-[#D9561F]/30 bg-gradient-to-r from-[#FFF5F0] to-card p-4 shadow-xs">
+            <Alert className="rounded-xl border-[#D9561F]/30 bg-gradient-to-r from-[#FFF5F0] to-card p-4 shadow-xs">
               <BellRing className="size-5 text-[#D9561F]" />
-              <AlertTitle className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#B24112]">
+              <AlertTitle className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#B24112]">
                 <span>
                   Nearby Notification Triggered ({triggeredAlerts.length} inside
                   radius of {anchorLabel})
                 </span>
                 <Badge
                   variant="secondary"
-                  className="bg-[#0F7A6C]/12 text-[10px] font-bold text-[#0B6156]"
+                  className="rounded-md bg-[#0F7A6C]/12 text-[10px] font-semibold text-[#0B6156]"
                 >
                   Push Preview
                 </Badge>
               </AlertTitle>
               <AlertDescription className="mt-1 space-y-2 text-xs text-foreground">
-                <p className="font-bold">
+                <p className="font-semibold">
                   {triggeredAlerts[0].item.title} ·{' '}
                   {formatDistance(triggeredAlerts[0].distanceM)} away
                 </p>
@@ -371,7 +372,7 @@ export function CommunityTab({
                     type="button"
                     size="xs"
                     onClick={() => onViewOnMap(triggeredAlerts[0].item.spotId)}
-                    className="rounded-full px-3 text-[11px] font-bold"
+                    className="h-7 rounded-md px-3 text-[11px] font-medium"
                   >
                     Open on Map
                   </Button>
@@ -379,7 +380,7 @@ export function CommunityTab({
                     size="xs"
                     variant="outline"
                     nativeButton={false}
-                    className="rounded-full px-3 text-[11px] font-bold"
+                    className="h-7 rounded-md px-3 text-[11px] font-medium"
                     render={
                       <a
                         href={buildGoogleMapsDirectionsUrl(
@@ -409,20 +410,20 @@ export function CommunityTab({
 
           {/* Post Mahaprasad Form */}
           {composerOpen && (
-            <Card className="rounded-3xl border-[#D9561F]/25 py-0 shadow-md">
+            <Card className="rounded-xl border-[#D9561F]/25 py-0 shadow-sm">
               <CardContent className="p-4 sm:p-5">
                 <form
                   onSubmit={handleSubmit}
                   className="grid gap-4 sm:grid-cols-2"
                 >
                   <div className="space-y-3">
-                    <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-foreground">
+                    <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                       <Utensils className="h-4 w-4 text-[#D9561F]" />
                       <span>Broadcast Mahaprasad Bhandara</span>
                     </h2>
 
                     <div className="space-y-1">
-                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                      <Label className="text-[11px] font-medium text-muted-foreground">
                         Event / Temple Name
                       </Label>
                       <Input
@@ -431,37 +432,37 @@ export function CommunityTab({
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="e.g., Hanuman Mandir Mahaprasad Bhandara"
-                        className="h-9 rounded-xl bg-muted/50 text-xs font-medium"
+                        className="h-9 rounded-lg text-xs font-medium"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <Label className="text-[11px] font-semibold text-muted-foreground">
+                        <Label className="text-[11px] font-medium text-muted-foreground">
                           Locality
                         </Label>
                         <Input
                           type="text"
                           value={areaName}
                           onChange={(e) => setAreaName(e.target.value)}
-                          className="h-9 rounded-xl bg-muted/50 text-xs"
+                          className="h-9 rounded-lg text-xs"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[11px] font-semibold text-muted-foreground">
+                        <Label className="text-[11px] font-medium text-muted-foreground">
                           Organizer / Samiti
                         </Label>
                         <Input
                           type="text"
                           value={organizerName}
                           onChange={(e) => setOrganizerName(e.target.value)}
-                          className="h-9 rounded-xl bg-muted/50 text-xs"
+                          className="h-9 rounded-lg text-xs"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                      <Label className="text-[11px] font-medium text-muted-foreground">
                         Menu / Food Note
                       </Label>
                       <Textarea
@@ -469,19 +470,19 @@ export function CommunityTab({
                         value={menuNote}
                         onChange={(e) => setMenuNote(e.target.value)}
                         placeholder="Menu: Fried rice, curry, boondi & drinking water…"
-                        className="rounded-xl bg-muted/50 text-xs"
+                        className="rounded-lg text-xs"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                      <Label className="text-[11px] font-medium text-muted-foreground">
                         Serving Photo (EXIF GPS stripped)
                       </Label>
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           nativeButton={false}
                           size="sm"
-                          className="rounded-full px-3 text-xs font-bold"
+                          className="h-8 rounded-lg px-3 text-xs font-medium"
                           render={<label className="cursor-pointer" />}
                         >
                           <Upload className="h-3.5 w-3.5" />
@@ -499,7 +500,7 @@ export function CommunityTab({
                           size="sm"
                           variant="outline"
                           onClick={() => setProcessedPhoto(null)}
-                          className="rounded-full px-3 text-xs font-semibold"
+                          className="h-8 rounded-lg px-3 text-xs font-medium"
                         >
                           <Camera className="h-3.5 w-3.5 text-[#D9561F]" />
                           <span>Sample Fried Rice Photo</span>
@@ -607,7 +608,7 @@ export function CommunityTab({
               return (
                 <Card
                   key={item.id}
-                  className="gap-0 overflow-hidden rounded-2xl py-0 shadow-xs transition hover:shadow-md"
+                  className="gap-0 overflow-hidden rounded-xl border border-border py-0 shadow-xs transition hover:shadow-sm"
                 >
                   <div className="relative h-32 w-full">
                     <SmartImage
@@ -616,9 +617,9 @@ export function CommunityTab({
                       alt={item.title}
                       className="h-full w-full"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
                     <Badge
-                      className={`absolute left-2.5 top-2.5 border-0 text-[10px] font-bold text-white ${
+                      className={`absolute left-2.5 top-2.5 rounded-md border-0 text-[10px] font-semibold text-white ${
                         item.servingStatus === 'serving'
                           ? 'bg-[#0F7A6C]'
                           : 'bg-amber-600'
@@ -628,23 +629,23 @@ export function CommunityTab({
                     </Badge>
                     <Badge
                       variant="secondary"
-                      className="absolute right-2.5 top-2.5 bg-white/92 text-[10px] font-extrabold text-[#B24112]"
+                      className="absolute right-2.5 top-2.5 rounded-md bg-background/95 text-[10px] font-semibold text-[#B24112]"
                     >
                       {radiusLabel} radius
                     </Badge>
-                    <p className="absolute bottom-2 left-2.5 right-2.5 truncate text-xs font-extrabold text-white">
+                    <p className="absolute bottom-2 left-2.5 right-2.5 truncate text-xs font-semibold text-white">
                       {item.title}
                     </p>
                   </div>
 
                   <CardContent className="flex flex-1 flex-col p-3.5 pb-2.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
                       <span className="flex items-center gap-1 truncate text-muted-foreground">
                         <MapPin className="h-3 w-3 shrink-0 text-[#D9561F]" />
                         {item.areaName}
                       </span>
                       <span
-                        className={`shrink-0 font-bold ${
+                        className={`shrink-0 font-semibold ${
                           insideRadius
                             ? 'text-[#D9561F]'
                             : 'text-muted-foreground'
@@ -654,7 +655,7 @@ export function CommunityTab({
                       </span>
                     </div>
 
-                    <p className="mt-2 rounded-xl bg-muted/50 p-2.5 text-xs leading-relaxed text-foreground">
+                    <p className="mt-2 rounded-lg border border-border/60 bg-muted/40 p-2.5 text-xs leading-relaxed text-foreground">
                       {item.menuNote}
                     </p>
 
@@ -672,12 +673,12 @@ export function CommunityTab({
 
                   <Separator />
 
-                  <CardFooter className="grid grid-cols-2 gap-1.5 bg-transparent p-2.5">
+                  <CardFooter className="grid grid-cols-2 gap-1.5 bg-muted/20 p-2.5">
                     <Button
                       type="button"
                       size="sm"
                       onClick={() => onViewOnMap(item.spotId)}
-                      className="rounded-xl text-[11px] font-bold"
+                      className="h-8 rounded-lg text-[11px] font-medium"
                     >
                       Show on Map
                     </Button>
@@ -685,7 +686,7 @@ export function CommunityTab({
                       size="sm"
                       variant="outline"
                       nativeButton={false}
-                      className="rounded-xl text-[11px] font-bold"
+                      className="h-8 rounded-lg text-[11px] font-medium"
                       render={
                         <a
                           href={buildGoogleMapsDirectionsUrl(item.coordinates)}

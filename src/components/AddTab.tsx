@@ -272,20 +272,20 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
         }}
         className="flex flex-1 flex-col gap-0 overflow-hidden"
       >
-        <header className="shrink-0 border-b border-border bg-card px-4 pb-3.5 pt-4">
+        <header className="shrink-0 border-b border-border bg-background px-4 pb-3.5 pt-4">
           <div className="mx-auto max-w-2xl">
-            <h1 className="text-lg font-extrabold tracking-tight text-foreground">
+            <h1 className="text-lg font-semibold tracking-tight text-foreground">
               Contribute to Nagpur
             </h1>
             <p className="text-xs text-muted-foreground">
               Share what’s happening right now or list a local community event
             </p>
 
-            <TabsList className="mt-3 grid w-full grid-cols-2 rounded-xl">
-              <TabsTrigger value="moment" className="rounded-lg text-xs font-bold">
+            <TabsList className="mt-3 grid h-9 w-full grid-cols-2 rounded-lg p-1">
+              <TabsTrigger value="moment" className="rounded-md text-xs font-medium">
                 Share a Moment
               </TabsTrigger>
-              <TabsTrigger value="pin" className="rounded-lg text-xs font-bold">
+              <TabsTrigger value="pin" className="rounded-md text-xs font-medium">
                 List an Event Pin
               </TabsTrigger>
             </TabsList>
@@ -295,11 +295,11 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
           <div className="mx-auto max-w-2xl">
             <TabsContent value="moment">
-              <Card className="rounded-3xl py-0 shadow-xs">
+              <Card className="rounded-xl py-0 shadow-xs">
                 <CardContent className="p-5">
                   <form onSubmit={handleMomentSubmit} className="space-y-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold">
+                      <Label className="text-xs font-medium">
                         Where are you checking in?
                       </Label>
                       <Select
@@ -311,7 +311,7 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                           if (found) setMomentCategory(found.category);
                         }}
                       >
-                        <SelectTrigger className="h-10 w-full rounded-xl bg-muted/50 text-xs font-semibold">
+                        <SelectTrigger className="h-9 w-full rounded-lg text-xs font-medium">
                           <SelectValue>
                             {(() => {
                               const found = spots.find((s) => s.id === spotId);
@@ -341,13 +341,13 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold">Add a photo</Label>
-                      <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-4">
+                      <Label className="text-xs font-medium">Add a photo</Label>
+                      <div className="rounded-xl border border-dashed border-border bg-muted/25 p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <Button
                             nativeButton={false}
                             size="sm"
-                            className="rounded-full px-4 text-xs font-bold"
+                            className="h-8 rounded-lg px-3.5 text-xs font-medium"
                             render={<label className="cursor-pointer" />}
                           >
                             <Upload className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                             size="sm"
                             variant="outline"
                             onClick={() => setProcessedPhoto(null)}
-                            className="rounded-full px-4 text-xs font-semibold"
+                            className="h-8 rounded-lg px-3.5 text-xs font-medium"
                           >
                             <Camera className="h-3.5 w-3.5 text-[#D9561F]" />
                             <span>Use Place Photo</span>
@@ -527,23 +527,23 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
             </TabsContent>
 
             <TabsContent value="pin">
-              <Card className="rounded-3xl py-0 shadow-xs">
+              <Card className="rounded-xl py-0 shadow-xs">
                 <CardContent className="p-5">
                   <form onSubmit={handlePinSubmit} className="space-y-4">
                     <div>
                       <div className="flex items-center justify-between">
-                        <Label className="text-xs font-bold">
+                        <Label className="text-xs font-medium">
                           Tap Nagpur map to drop your event pin
                         </Label>
                         <Badge
-                          variant="secondary"
-                          className="font-mono text-[10px] text-[#0B6156]"
+                          variant="outline"
+                          className="rounded-md font-mono text-[10px] text-[#0B6156]"
                         >
                           {pinCoords[1].toFixed(4)}, {pinCoords[0].toFixed(4)}
                         </Badge>
                       </div>
 
-                      <div className="mt-2 h-52 overflow-hidden rounded-2xl border border-border">
+                      <div className="mt-2 h-52 overflow-hidden rounded-xl border border-border">
                         <div
                           ref={pickerMapContainerRef}
                           className="h-full w-full"
@@ -556,7 +556,7 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                             key={anchor.id}
                             type="button"
                             size="xs"
-                            variant="secondary"
+                            variant="outline"
                             onClick={() => {
                               setPinCoords(anchor.coordinates);
                               setPinArea(
@@ -567,7 +567,7 @@ export function AddTab({ spots, onPublishMoment, onPublishSpot }: AddTabProps) {
                                 zoom: 13.6,
                               });
                             }}
-                            className="shrink-0 rounded-full px-3 text-[11px] font-semibold"
+                            className="h-6 shrink-0 rounded-md px-2.5 text-[11px] font-medium"
                           >
                             {anchor.label.split(' / ')[0]}
                           </Button>

@@ -70,23 +70,23 @@ export function MeTab({
     <div className="flex flex-1 flex-col overflow-y-auto bg-muted/40 p-3.5 sm:p-5">
       <div className="mx-auto w-full max-w-2xl space-y-4">
         {/* Passport Header */}
-        <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-[#2E2A5B] via-[#282452] to-[#1D1B38] py-0 text-white shadow-md">
+        <Card className="overflow-hidden rounded-xl border border-primary/20 bg-gradient-to-br from-[#2E2A5B] via-[#282452] to-[#1D1B38] py-0 text-white shadow-sm">
           <CardContent className="p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3.5">
-                <Avatar className="size-12 rounded-2xl">
-                  <AvatarFallback className="rounded-2xl bg-[#D9561F] text-base font-extrabold text-white">
+                <Avatar className="size-12 rounded-xl">
+                  <AvatarFallback className="rounded-xl bg-[#D9561F] text-base font-bold text-white">
                     AK
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h1 className="text-lg font-extrabold">Aarav Kulkarni</h1>
+                  <h1 className="text-lg font-semibold tracking-tight">Aarav Kulkarni</h1>
                   <p className="text-xs text-white/75">
                     Nagpur Passport · 18+ Member
                   </p>
                 </div>
               </div>
-              <div className="rounded-xl bg-white/95 px-2.5 py-1.5 shadow-xs">
+              <div className="rounded-lg bg-white/95 px-2.5 py-1.5 shadow-xs">
                 <img
                   src="./rangat-logo.png"
                   alt="Rangat"
@@ -97,19 +97,19 @@ export function MeTab({
 
             <div className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4 text-center">
               <div>
-                <span className="block text-lg font-extrabold">
+                <span className="block text-lg font-semibold">
                   {stampsEarnedCount}/{NAGPUR_PASSPORT_STAMPS.length}
                 </span>
                 <span className="text-[11px] text-white/75">Stamps</span>
               </div>
               <div>
-                <span className="block text-lg font-extrabold">
+                <span className="block text-lg font-semibold">
                   {checkedSpots.length}
                 </span>
                 <span className="text-[11px] text-white/75">Check-ins</span>
               </div>
               <div>
-                <span className="block text-lg font-extrabold">
+                <span className="block text-lg font-semibold">
                   {savedSpots.length}
                 </span>
                 <span className="text-[11px] text-white/75">Saved</span>
@@ -119,21 +119,21 @@ export function MeTab({
         </Card>
 
         {/* Monthly Challenge */}
-        <Card className="rounded-3xl py-0 shadow-xs">
+        <Card className="rounded-xl py-0 shadow-xs">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <h2 className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <Target className="h-4 w-4 text-[#D9561F]" />
                 <span>Monthly Exploration Challenge</span>
               </h2>
               <Badge
                 variant="secondary"
-                className="bg-[#0F7A6C]/12 text-xs font-bold text-[#0F7A6C]"
+                className="rounded-md bg-[#0F7A6C]/12 text-xs font-semibold text-[#0F7A6C]"
               >
                 {foodExplorationCount} / 3
               </Badge>
             </div>
-            <p className="mt-1.5 text-sm font-bold text-foreground">
+            <p className="mt-1.5 text-sm font-semibold text-foreground">
               Try 3 local Nagpur food spots
             </p>
             <p className="text-xs text-muted-foreground">
@@ -148,7 +148,7 @@ export function MeTab({
         </Card>
 
         {/* Nagpur Stamps */}
-        <Card className="rounded-3xl py-0 shadow-xs">
+        <Card className="rounded-xl py-0 shadow-xs">
           <CardContent className="p-4">
             <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
               <Award className="h-4 w-4 text-[#B33A62]" />
@@ -176,7 +176,7 @@ export function MeTab({
                 return (
                   <div
                     key={stamp.id}
-                    className={`rounded-2xl border p-3 ${
+                    className={`rounded-xl border p-3 ${
                       unlocked
                         ? 'border-[#0F7A6C]/30 bg-[#0F7A6C]/6'
                         : 'border-border bg-muted/40'
@@ -184,13 +184,13 @@ export function MeTab({
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-xl ${meta.softBg} ${meta.textClass}`}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg ${meta.softBg} ${meta.textClass}`}
                       >
                         <Icon className="h-4 w-4" />
                       </span>
                       <Badge
                         variant={unlocked ? 'default' : 'secondary'}
-                        className={`text-[10px] font-bold ${
+                        className={`rounded-md text-[10px] font-semibold ${
                           unlocked
                             ? 'bg-[#0F7A6C] text-white'
                             : 'text-muted-foreground'
@@ -201,7 +201,7 @@ export function MeTab({
                           : `${current}/${stamp.progressTarget}`}
                       </Badge>
                     </div>
-                    <p className="mt-2.5 text-xs font-bold text-foreground">
+                    <p className="mt-2.5 text-xs font-semibold text-foreground">
                       {stamp.title}
                     </p>
                     <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
@@ -215,46 +215,43 @@ export function MeTab({
         </Card>
 
         {/* Recent Check-Ins */}
-        <Card className="rounded-3xl py-0 shadow-xs">
+        <Card className="rounded-xl py-0 shadow-xs">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <h2 className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <CheckCircle2 className="h-4 w-4 text-[#0F7A6C]" />
                 <span>Recent Check-Ins</span>
               </h2>
-              <span className="text-xs font-semibold text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 1h privacy delay active
               </span>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {checkedSpots.map((spot) => (
-                <Badge
+                <Button
                   key={spot.id}
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => onJumpToPlace(spot.id)}
-                    />
-                  }
-                  variant="secondary"
-                  className="h-7 cursor-pointer bg-[#0F7A6C]/10 px-3 text-xs font-semibold text-[#0B6156] hover:bg-[#0F7A6C]/20"
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  onClick={() => onJumpToPlace(spot.id)}
+                  className="h-7 rounded-md border-[#0F7A6C]/25 bg-[#0F7A6C]/8 px-2.5 text-xs font-medium text-[#0B6156] hover:bg-[#0F7A6C]/15"
                 >
                   {spot.title}
-                </Badge>
+                </Button>
               ))}
             </div>
           </CardContent>
         </Card>
 
         {/* Saved Spots */}
-        <Card className="rounded-3xl py-0 shadow-xs">
+        <Card className="rounded-xl py-0 shadow-xs">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <h2 className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <Bookmark className="h-4 w-4 text-[#B33A62]" />
                 <span>Saved Spots</span>
               </h2>
-              <span className="text-xs font-semibold text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 {savedSpots.length}
               </span>
             </div>
@@ -276,10 +273,10 @@ export function MeTab({
                       src={spot.imageUrl}
                       fallbackSrc={spot.fallbackImageUrl}
                       alt={spot.title}
-                      className="h-11 w-14 shrink-0 rounded-xl"
+                      className="h-11 w-14 shrink-0 rounded-lg border border-border"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-foreground">
+                      <p className="truncate text-xs font-semibold text-foreground">
                         {spot.title}
                       </p>
                       <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
@@ -298,9 +295,9 @@ export function MeTab({
         </Card>
 
         {/* Private Memories */}
-        <Card className="rounded-3xl py-0 shadow-xs">
+        <Card className="rounded-xl py-0 shadow-xs">
           <CardContent className="p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-foreground">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-foreground">
               <Camera className="h-4 w-4 text-[#D9561F]" />
               <span>Your Memories</span>
             </h2>
@@ -310,7 +307,7 @@ export function MeTab({
                 return (
                   <div
                     key={mom.id}
-                    className="flex items-center gap-3 rounded-2xl bg-muted/50 p-2.5"
+                    className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/35 p-2.5"
                   >
                     <SmartImage
                       src={mom.imageDataUrl}
@@ -325,16 +322,16 @@ export function MeTab({
                         )
                       }
                       alt={mom.placeTitle}
-                      className="h-12 w-16 shrink-0 rounded-xl"
+                      className="h-12 w-16 shrink-0 rounded-md border border-border"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-foreground">
+                      <p className="truncate text-xs font-semibold text-foreground">
                         {mom.placeTitle}
                       </p>
                       <p className="truncate text-[11px] text-muted-foreground">
                         {mom.caption}
                       </p>
-                      <p className="text-[10px] font-semibold text-[#0B6156]">
+                      <p className="text-[10px] font-medium text-[#0B6156]">
                         {formatFreshness(mom.minutesAgo)}
                       </p>
                     </div>
@@ -346,14 +343,14 @@ export function MeTab({
         </Card>
 
         {/* Privacy & Moderation Controls */}
-        <Card className="rounded-3xl py-0 shadow-xs">
+        <Card className="rounded-xl py-0 shadow-xs">
           <CardContent className="p-4">
             <button
               type="button"
               onClick={() => setPrivacyOpen((v) => !v)}
               className="flex w-full items-center justify-between text-left"
             >
-              <span className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <ShieldCheck className="h-4 w-4 text-[#0F7A6C]" />
                 <span>Privacy, Safety &amp; Moderation</span>
               </span>
@@ -383,7 +380,7 @@ export function MeTab({
                     type="button"
                     size="xs"
                     onClick={onOpenModerationDemo}
-                    className="rounded-full px-3.5 text-xs font-bold"
+                    className="h-7 rounded-md px-3 text-xs font-medium"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     <span>Moderation Queue</span>
@@ -393,14 +390,14 @@ export function MeTab({
                     size="xs"
                     variant="outline"
                     onClick={() => setDeleteToast(true)}
-                    className="rounded-full border-[#B33A62]/30 px-3.5 text-xs font-bold text-[#962B4E]"
+                    className="h-7 rounded-md border-[#B33A62]/30 px-3 text-xs font-medium text-[#962B4E]"
                   >
                     <ShieldAlert className="h-3.5 w-3.5" />
                     <span>Delete Account</span>
                   </Button>
                 </div>
                 {deleteToast && (
-                  <Alert className="bg-amber-50 text-amber-900">
+                  <Alert className="rounded-lg bg-amber-50 text-amber-900">
                     <AlertDescription className="text-[11px] font-medium text-amber-900">
                       Account deletion workflow executes cleanly via Supabase
                       Auth &amp; Storage in the live release.
@@ -416,7 +413,7 @@ export function MeTab({
               type="button"
               variant="outline"
               onClick={onResetDemo}
-              className="h-9 w-full rounded-xl text-xs font-semibold text-muted-foreground"
+              className="h-9 w-full rounded-lg text-xs font-medium text-muted-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Local Preview Data</span>

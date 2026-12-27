@@ -4,15 +4,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Command as CommandIcon,
   Flame,
   MapPin,
   Monitor,
+  Search,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
   Command,
   CommandDialog,
@@ -24,6 +25,8 @@ import {
 } from '@/components/ui/command';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
@@ -637,135 +640,120 @@ export function App() {
     const showExploreMap = activeTab === 'map' && !festivalGuide.open;
 
     return (
-      <div className="relative h-screen w-screen overflow-hidden bg-muted">
+      <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
         {commandPalette}
 
-        {/* Top Floating App Bar */}
-        <header className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2">
-          {/* Left Brand Pill */}
-          <div className="pointer-events-auto flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-card/95 px-3 shadow-md ring-1 ring-border backdrop-blur-md">
+        {/* Docked shadcn/ui Top App Bar */}
+        <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/95 px-3 backdrop-blur-sm lg:px-4">
+          {/* Left Brand + City Badge */}
+          <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
             <img
               src="./rangat-logo.png"
               alt="Rangat"
               className="h-6 w-auto shrink-0 object-contain"
             />
-            <Separator orientation="vertical" className="h-4 shrink-0" />
+            <Separator orientation="vertical" className="h-5 shrink-0" />
             <Badge
-              variant="secondary"
-              className="h-5 px-2 text-[10px] font-bold 2xl:hidden"
+              variant="outline"
+              className="rounded-md font-medium text-muted-foreground 2xl:hidden"
             >
               Nagpur
             </Badge>
-            <span className="hidden text-xs font-semibold text-muted-foreground 2xl:inline">
+            <Badge
+              variant="outline"
+              className="hidden rounded-md font-medium text-muted-foreground 2xl:inline-flex"
+            >
               Nagpur · Sample Data
-            </span>
+            </Badge>
           </div>
 
-          {/* Center Navigation Pill */}
-          <nav
-            aria-label="Primary navigation"
-            className="pointer-events-auto flex h-10 min-w-0 shrink-0 items-center gap-0.5 rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md"
+          {/* Center shadcn Segmented Tabs Navigation */}
+          <Tabs
+            value={festivalGuide.open ? 'festival' : activeTab}
+            onValueChange={(val) => {
+              if (!val) return;
+              if (val === 'festival') {
+                setFestivalGuide({ open: true, festivalId: 'shobha-yatra' });
+              } else {
+                setFestivalGuide({ open: false });
+                setActiveTab(val as NavTab);
+              }
+            }}
+            className="min-w-0 shrink-0"
           >
-            {(
-              [
-                { id: 'map', label: 'Explore' },
-                { id: 'feed', label: 'Moments' },
-                { id: 'add', label: 'Add' },
-                { id: 'plans', label: 'Plans' },
-                { id: 'community', label: 'Community' },
-                { id: 'me', label: 'Passport' },
-              ] as const
-            ).map((item) => {
-              const isActive = !festivalGuide.open && activeTab === item.id;
-              return (
-                <Button
-                  key={item.id}
-                  type="button"
-                  size="sm"
-                  variant={isActive ? 'default' : 'ghost'}
-                  onClick={() => {
-                    setFestivalGuide({ open: false });
-                    setActiveTab(item.id);
-                  }}
-                  className="shrink-0 whitespace-nowrap rounded-full px-2 text-xs font-bold xl:px-3"
-                >
-                  <span>{item.label}</span>
-                  {item.id === 'community' && communityAlertsInRadius > 0 && (
-                    <Badge
-                      className={`h-4 min-w-4 px-1 text-[10px] font-extrabold ${
-                        isActive
-                          ? 'bg-[#D9561F] text-white'
-                          : 'bg-[#D9561F]/15 text-[#B24112]'
-                      }`}
-                    >
-                      {communityAlertsInRadius}
-                    </Badge>
-                  )}
-                </Button>
-              );
-            })}
+            <TabsList className="h-9 rounded-lg p-1">
+              <TabsTrigger value="map" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+                Explore
+              </TabsTrigger>
+              <TabsTrigger value="feed" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+                Moments
+              </TabsTrigger>
+              <TabsTrigger value="add" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+                Add
+              </TabsTrigger>
+              <TabsTrigger value="plans" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+                Plans
+              </TabsTrigger>
+              <TabsTrigger
+                value="community"
+                className="gap-1.5 rounded-md px-2.5 text-xs font-medium xl:px-3"
+              >
+                <span>Community</span>
+                {communityAlertsInRadius > 0 && (
+                  <Badge className="h-4 min-w-4 rounded-sm bg-[#D9561F] px-1 text-[10px] font-semibold text-white">
+                    {communityAlertsInRadius}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="me" className="rounded-md px-2.5 text-xs font-medium xl:px-3">
+                Passport
+              </TabsTrigger>
+              <TabsTrigger
+                value="festival"
+                className="gap-1.5 rounded-md px-2.5 text-xs font-medium text-[#B24112] data-active:bg-[#D9561F] data-active:text-white xl:px-3"
+              >
+                <Flame className="h-3.5 w-3.5" />
+                <span>Festival Live</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
+          {/* Right Command Search & Utilities */}
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <Button
               type="button"
+              variant="outline"
               size="sm"
-              variant={festivalGuide.open ? 'default' : 'secondary'}
-              onClick={() =>
-                setFestivalGuide({ open: true, festivalId: 'shobha-yatra' })
-              }
-              className={`shrink-0 whitespace-nowrap rounded-full px-2 text-xs font-bold xl:px-3 ${
-                festivalGuide.open
-                  ? 'bg-[#D9561F] text-white hover:bg-[#c24a18]'
-                  : 'bg-[#D9561F]/10 text-[#B24112] hover:bg-[#D9561F]/18'
-              }`}
+              onClick={() => setCommandOpen(true)}
+              aria-label="Quick Search Nagpur (Ctrl+K)"
+              className="h-8 justify-between gap-2 rounded-lg bg-muted/40 px-2.5 text-xs font-normal text-muted-foreground lg:w-44 xl:w-52"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
+              <span className="flex items-center gap-1.5 truncate">
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden lg:inline truncate">Search Nagpur…</span>
               </span>
-              <Flame className="h-3.5 w-3.5" />
-              <span>Festival Live</span>
+              <kbd className="pointer-events-none hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground lg:inline-flex">
+                ⌘K
+              </kbd>
             </Button>
-          </nav>
-
-          {/* Right Utility Pill */}
-          <div className="pointer-events-auto flex h-10 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-card/95 p-1 shadow-md ring-1 ring-border backdrop-blur-md">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setCommandOpen(true)}
-                    aria-label="Quick Search Nagpur (Ctrl+K)"
-                    className="rounded-full px-2 text-xs font-semibold text-muted-foreground"
-                  />
-                }
-              >
-                <CommandIcon className="h-3.5 w-3.5" />
-                <span className="hidden 2xl:inline">Ctrl+K</span>
-              </TooltipTrigger>
-              <TooltipContent>Quick Search Nagpur (Ctrl+K)</TooltipContent>
-            </Tooltip>
 
             <Tooltip>
               <TooltipTrigger
                 render={
                   <Button
                     type="button"
-                    size="sm"
-                    variant="ghost"
+                    size="icon-sm"
+                    variant="outline"
                     onClick={() => {
                       setReportTargetMoment(moments[0] ?? null);
                       setModerationModalOpen(true);
                     }}
                     aria-label="Moderation and Safety Queue"
-                    className="rounded-full px-2 text-xs font-semibold text-muted-foreground"
+                    className="h-8 w-8 rounded-lg"
                   />
                 }
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-[#0F7A6C]" />
-                <span className="hidden 2xl:inline">Safety</span>
+                <ShieldCheck className="h-4 w-4 text-[#0F7A6C]" />
               </TooltipTrigger>
               <TooltipContent>Moderation &amp; IT Rules Queue</TooltipContent>
             </Tooltip>
@@ -773,9 +761,9 @@ export function App() {
             <Button
               type="button"
               size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={() => setMobilePreview(true)}
-              className="rounded-full px-2.5 text-xs font-bold xl:px-3"
+              className="h-8 rounded-lg px-2.5 text-xs font-medium"
             >
               <Smartphone className="h-3.5 w-3.5" />
               <span className="hidden xl:inline">Mobile View</span>
@@ -784,185 +772,206 @@ export function App() {
           </div>
         </header>
 
-        {/* Full-Bleed Nagpur Map Layer */}
-        <div className="h-full w-full">
-          <NagpurMap
-            results={results}
-            anchor={activeAnchor.coordinates}
-            anchorLabel={activeAnchor.label}
-            radiusKm={radiusKm}
-            selectedId={selectedId}
-            hoveredId={hoveredId}
-            selectedAlertCircle={
-              selectedResult?.item.notifyRadiusM
-                ? {
-                    coordinates: selectedResult.item.coordinates,
-                    radiusM: selectedResult.item.notifyRadiusM,
-                  }
-                : null
-            }
-            leftPaddingPx={showExploreMap && sidebarOpen ? 420 : 20}
-            topPaddingPx={76}
-            bottomPaddingPx={16}
-            flyToTarget={flyToTarget}
-            onSelectItem={handleSelectItem}
-            onHoverItem={setHoveredId}
-          />
-        </div>
-
-        {/* Left Floating Explore Panel */}
-        {showExploreMap && (
-          <>
-            {sidebarOpen ? (
-              <aside className="absolute bottom-4 left-4 top-[72px] z-20 flex w-[395px] flex-col overflow-hidden rounded-3xl bg-card/97 shadow-2xl ring-1 ring-border backdrop-blur-md">
-                {selectedResult ? (
-                  <PlaceDetailSheet
-                    layout="panel"
-                    result={selectedResult}
-                    spotMoments={selectedSpotMoments}
-                    isSaved={savedIds.includes(selectedResult.item.id)}
-                    isCheckedIn={checkedInIds.includes(selectedResult.item.id)}
-                    onToggleSave={handleToggleSave}
-                    onCheckIn={handleCheckInSpot}
-                    onOpenPlans={(id) => {
-                      setPreselectedPlanSpotId(id);
-                      setActiveTab('plans');
-                    }}
+        {/* Main Workspace Below Navbar */}
+        <div className="relative flex flex-1 overflow-hidden">
+          {showExploreMap ? (
+            <>
+              {sidebarOpen ? (
+                <aside className="z-20 flex w-[385px] shrink-0 flex-col border-r border-border bg-background xl:w-[405px]">
+                  <MapFiltersBar
+                    embedded
+                    allSpots={allSpots}
+                    searchText={searchText}
+                    onSearchChange={setSearchText}
+                    onPickSpotFromSearch={handleJumpToPlaceById}
+                    timeLens={timeLens}
+                    onTimeLensChange={setTimeLens}
+                    selectedCategories={selectedCategories}
+                    onToggleCategory={handleToggleCategory}
+                    onClearCategories={() => setSelectedCategories([])}
+                    anchorId={anchorId}
+                    onSelectAnchor={handleSelectAnchor}
+                    onUseGps={handleUseGps}
+                    gpsStatus={gpsStatus}
+                    radiusKm={radiusKm}
+                    onRadiusChange={setRadiusKm}
                     onOpenFestivalGuide={(festivalId) =>
                       setFestivalGuide({ open: true, festivalId })
                     }
-                    onOpenFeedSpot={() => setActiveTab('feed')}
-                    onClose={() => setSelectedId(null)}
                   />
-                ) : (
-                  <>
-                    <MapFiltersBar
-                      embedded
-                      allSpots={allSpots}
-                      searchText={searchText}
-                      onSearchChange={setSearchText}
-                      onPickSpotFromSearch={handleJumpToPlaceById}
-                      timeLens={timeLens}
-                      onTimeLensChange={setTimeLens}
-                      selectedCategories={selectedCategories}
-                      onToggleCategory={handleToggleCategory}
-                      onClearCategories={() => setSelectedCategories([])}
-                      anchorId={anchorId}
-                      onSelectAnchor={handleSelectAnchor}
-                      onUseGps={handleUseGps}
-                      gpsStatus={gpsStatus}
-                      radiusKm={radiusKm}
-                      onRadiusChange={setRadiusKm}
-                      onOpenFestivalGuide={(festivalId) =>
-                        setFestivalGuide({ open: true, festivalId })
-                      }
-                    />
 
-                    <div className="flex items-center justify-between border-b border-border px-4 py-2 text-xs">
-                      <span className="font-bold text-foreground">
-                        {results.length}{' '}
-                        {results.length === 1 ? 'spot' : 'spots'} around{' '}
-                        {activeAnchor.label}
-                      </span>
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="ghost"
-                        onClick={() => setSidebarOpen(false)}
-                        className="text-xs font-semibold text-muted-foreground"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>Hide</span>
-                      </Button>
-                    </div>
+                  <div className="flex items-center justify-between border-b border-border bg-muted/30 px-3.5 py-2 text-xs">
+                    <span className="font-medium text-muted-foreground">
+                      <strong className="font-semibold text-foreground">
+                        {results.length}
+                      </strong>{' '}
+                      {results.length === 1 ? 'spot' : 'spots'} around{' '}
+                      {activeAnchor.label}
+                    </span>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => setSidebarOpen(false)}
+                      className="h-6 rounded-md px-2 text-xs font-medium text-muted-foreground"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>Hide</span>
+                    </Button>
+                  </div>
 
-                    <ScrollArea className="flex-1">
-                      <div className="divide-y divide-border">
-                        {results.length === 0 ? (
-                          <div className="px-6 py-10 text-center text-xs text-muted-foreground">
-                            No spots match these filters. Try widening the
-                            radius or clearing a category.
-                          </div>
-                        ) : (
-                          results.map(({ item, distanceMeters }) => {
-                            const meta = CATEGORY_META[item.category];
-                            const { Icon } = meta;
-                            const isHovered = hoveredId === item.id;
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => handleSelectItem(item.id)}
-                                onMouseEnter={() => setHoveredId(item.id)}
-                                onMouseLeave={() => setHoveredId(null)}
-                                className={`flex w-full items-center gap-3 p-3.5 text-left transition ${
-                                  isHovered
-                                    ? 'bg-muted/60'
-                                    : 'hover:bg-muted/40'
-                                }`}
-                              >
-                                <SmartImage
-                                  src={item.imageUrl}
-                                  fallbackSrc={item.fallbackImageUrl}
-                                  alt={item.title}
-                                  className="h-16 w-20 shrink-0 rounded-2xl"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center justify-between gap-1.5">
-                                    <span
-                                      className={`inline-flex items-center gap-1 text-[11px] font-bold ${meta.textClass}`}
-                                    >
-                                      <Icon className="h-3 w-3" />
-                                      {meta.label}
-                                    </span>
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#0B6156]">
-                                      <Clock className="h-2.5 w-2.5" />
-                                      {formatFreshness(
-                                        item.freshnessMinutesAgo,
-                                      )}
-                                    </span>
-                                  </div>
-                                  <p className="mt-0.5 truncate text-xs font-extrabold text-foreground">
-                                    {item.title}
-                                  </p>
-                                  <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
-                                    <MapPin className="h-3 w-3 shrink-0 text-[#D9561F]" />
-                                    {item.areaName} ·{' '}
-                                    {formatDistance(distanceMeters)}
-                                  </p>
-                                  <p className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
-                                    {item.crowd} ·{' '}
+                  <ScrollArea className="flex-1 bg-muted/20">
+                    <div className="space-y-2 p-2.5">
+                      {results.length === 0 ? (
+                        <Card className="rounded-xl p-6 text-center shadow-none">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            No spots match these filters. Try widening the radius
+                            or clearing a category.
+                          </p>
+                        </Card>
+                      ) : (
+                        results.map(({ item, distanceMeters }) => {
+                          const meta = CATEGORY_META[item.category];
+                          const { Icon } = meta;
+                          const isHovered = hoveredId === item.id;
+                          const isSelected = selectedId === item.id;
+                          return (
+                            <Card
+                              key={item.id}
+                              size="sm"
+                              onClick={() => handleSelectItem(item.id)}
+                              onMouseEnter={() => setHoveredId(item.id)}
+                              onMouseLeave={() => setHoveredId(null)}
+                              className={`cursor-pointer flex-row items-center gap-3 rounded-xl p-2.5 shadow-2xs transition ${
+                                isSelected
+                                  ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                                  : isHovered
+                                    ? 'border-primary/40 bg-card shadow-xs'
+                                    : 'bg-card hover:border-border/80 hover:shadow-xs'
+                              }`}
+                            >
+                              <SmartImage
+                                src={item.imageUrl}
+                                fallbackSrc={item.fallbackImageUrl}
+                                alt={item.title}
+                                className="h-16 w-20 shrink-0 rounded-lg border border-border"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <Badge
+                                    variant="secondary"
+                                    className={`h-5 gap-1 rounded-md px-1.5 text-[10px] font-medium ${meta.textClass}`}
+                                  >
+                                    <Icon className="h-2.5 w-2.5" />
+                                    {meta.label}
+                                  </Badge>
+                                  <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[#0B6156]">
+                                    <Clock className="h-2.5 w-2.5" />
+                                    {formatFreshness(item.freshnessMinutesAgo)}
+                                  </span>
+                                </div>
+                                <p className="mt-1 truncate text-xs font-semibold text-foreground">
+                                  {item.title}
+                                </p>
+                                <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                                  <MapPin className="h-3 w-3 shrink-0 text-[#D9561F]" />
+                                  {item.areaName} ·{' '}
+                                  {formatDistance(distanceMeters)}
+                                </p>
+                                <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
+                                  <span>{item.crowd}</span>
+                                  <span className="font-medium text-foreground">
                                     {item.priceInr && item.priceInr > 0
                                       ? `~₹${item.priceInr}`
                                       : 'Free'}
-                                  </p>
+                                  </span>
                                 </div>
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
-                    </ScrollArea>
-                  </>
-                )}
-              </aside>
-            ) : (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setSidebarOpen(true)}
-                className="absolute left-4 top-[72px] z-20 rounded-full bg-card px-4 py-2 text-xs font-bold shadow-lg ring-1 ring-border"
-              >
-                <span>Show Nagpur spots ({results.length})</span>
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            )}
-          </>
-        )}
+                              </div>
+                            </Card>
+                          );
+                        })
+                      )}
+                    </div>
+                  </ScrollArea>
+                </aside>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSidebarOpen(true)}
+                  className="absolute left-3 top-3 z-20 h-9 rounded-lg bg-background/95 px-3 text-xs font-medium shadow-md backdrop-blur"
+                >
+                  <span>Spots ({results.length})</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              )}
 
-        {/* Non-Map Full Views on Desktop */}
-        {!showExploreMap && (
-          <div className="absolute inset-0 z-20 flex flex-col bg-muted/40 pt-[64px]">
+              {/* Map Canvas */}
+              <div className="relative flex-1">
+                <NagpurMap
+                  results={results}
+                  anchor={activeAnchor.coordinates}
+                  anchorLabel={activeAnchor.label}
+                  radiusKm={radiusKm}
+                  selectedId={selectedId}
+                  hoveredId={hoveredId}
+                  selectedAlertCircle={
+                    selectedResult?.item.notifyRadiusM
+                      ? {
+                          coordinates: selectedResult.item.coordinates,
+                          radiusM: selectedResult.item.notifyRadiusM,
+                        }
+                      : null
+                  }
+                  leftPaddingPx={24}
+                  topPaddingPx={24}
+                  bottomPaddingPx={24}
+                  flyToTarget={flyToTarget}
+                  onSelectItem={handleSelectItem}
+                  onHoverItem={setHoveredId}
+                />
+              </div>
+
+              {/* Place Details Slide-Over shadcn Sheet (non-modal so map stays clickable) */}
+              <Sheet
+                open={Boolean(selectedResult)}
+                modal={false}
+                onOpenChange={(open) => {
+                  if (!open) setSelectedId(null);
+                }}
+              >
+                <SheetContent
+                  side="right"
+                  showOverlay={false}
+                  showCloseButton={false}
+                  className="top-14 h-[calc(100vh-3.5rem)] w-[390px] border-l border-border p-0 shadow-2xl sm:max-w-[390px]"
+                >
+                  {selectedResult && (
+                    <PlaceDetailSheet
+                      layout="panel"
+                      result={selectedResult}
+                      spotMoments={selectedSpotMoments}
+                      isSaved={savedIds.includes(selectedResult.item.id)}
+                      isCheckedIn={checkedInIds.includes(selectedResult.item.id)}
+                      onToggleSave={handleToggleSave}
+                      onCheckIn={handleCheckInSpot}
+                      onOpenPlans={(id) => {
+                        setPreselectedPlanSpotId(id);
+                        setActiveTab('plans');
+                      }}
+                      onOpenFestivalGuide={(festivalId) =>
+                        setFestivalGuide({ open: true, festivalId })
+                      }
+                      onOpenFeedSpot={() => setActiveTab('feed')}
+                      onClose={() => setSelectedId(null)}
+                    />
+                  )}
+                </SheetContent>
+              </Sheet>
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col overflow-hidden bg-muted/30">
             {festivalGuide.open ? (
               <FestivalGuideView
                 initialFestivalId={festivalGuide.festivalId}
@@ -1032,6 +1041,7 @@ export function App() {
             )}
           </div>
         )}
+        </div>
 
         <ModerationModal
           open={moderationModalOpen}
@@ -1055,8 +1065,9 @@ export function App() {
       {isDesktop && (
         <Button
           type="button"
+          variant="outline"
           onClick={() => setMobilePreview(false)}
-          className="fixed right-5 top-5 z-50 rounded-full px-4 py-2 text-xs font-bold shadow-xl"
+          className="fixed right-5 top-5 z-50 rounded-lg bg-background/95 px-3.5 text-xs font-medium shadow-md backdrop-blur"
         >
           <Monitor className="h-3.5 w-3.5" />
           <span>Back to Full Map</span>

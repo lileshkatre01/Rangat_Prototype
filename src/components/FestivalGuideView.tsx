@@ -453,15 +453,15 @@ export function FestivalGuideView({
 
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden bg-muted/40">
-      <header className="shrink-0 border-b border-border bg-card px-4 py-3">
+      <header className="shrink-0 border-b border-border bg-background px-4 py-3">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={onBackToMap}
-              className="rounded-full px-3 text-xs font-bold"
+              className="h-8 rounded-lg px-2.5 text-xs font-medium"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Map</span>
@@ -471,12 +471,12 @@ export function FestivalGuideView({
               value={festivalId}
               onValueChange={(v) => v && setFestivalId(v)}
             >
-              <TabsList className="rounded-full">
+              <TabsList className="h-8 rounded-lg p-0.5">
                 {FESTIVAL_ROUTES.map((item) => (
                   <TabsTrigger
                     key={item.id}
                     value={item.id}
-                    className="rounded-full px-3 text-xs font-bold data-active:bg-[#D9561F] data-active:text-white"
+                    className="rounded-md px-3 text-xs font-medium data-active:bg-[#D9561F] data-active:text-white"
                   >
                     {item.id === 'shobha-yatra'
                       ? 'Ram Navami Shobha Yatra'
@@ -490,7 +490,7 @@ export function FestivalGuideView({
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="hidden bg-[#0F7A6C]/10 text-[11px] font-bold text-[#0B6156] sm:inline-flex"
+              className="hidden rounded-md bg-[#0F7A6C]/10 text-[11px] font-medium text-[#0B6156] sm:inline-flex"
             >
               <WifiOff className="h-3.5 w-3.5" />
               Saved offline
@@ -500,7 +500,7 @@ export function FestivalGuideView({
               size="sm"
               variant="destructive"
               onClick={() => setSosModalOpen(true)}
-              className="rounded-full bg-red-600 px-3.5 text-xs font-bold text-white hover:bg-red-700"
+              className="h-8 rounded-lg bg-red-600 px-3 text-xs font-medium text-white hover:bg-red-700"
             >
               <PhoneCall className="h-3.5 w-3.5" />
               <span>Call 112</span>
@@ -513,7 +513,7 @@ export function FestivalGuideView({
         <div className="mx-auto grid max-w-4xl gap-4 lg:grid-cols-12">
           {/* Left Column */}
           <div className="space-y-4 lg:col-span-7">
-            <div className="relative h-36 overflow-hidden rounded-3xl shadow-xs">
+            <div className="relative h-36 overflow-hidden rounded-xl border border-border shadow-xs">
               <SmartImage
                 src={route.heroImageUrl}
                 fallbackSrc={route.fallbackImageUrl}
@@ -522,29 +522,29 @@ export function FestivalGuideView({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               <div className="absolute inset-x-4 bottom-3 text-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                   {route.dateBadge}
                 </span>
-                <h1 className="text-base font-extrabold leading-snug">
+                <h1 className="text-base font-semibold leading-snug">
                   {route.name}
                 </h1>
                 <p className="text-xs text-white/85">{route.areaSubtitle}</p>
               </div>
             </div>
 
-            <Card className="gap-0 overflow-hidden rounded-3xl py-0 shadow-xs">
+            <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
               <div className="relative h-64 w-full sm:h-72">
                 <div ref={mapContainerRef} className="h-full w-full" />
                 <div className="pointer-events-none absolute left-3 top-3 flex gap-1.5">
                   <Badge
                     variant="secondary"
-                    className="bg-white/95 text-[11px] font-bold text-[#D9561F] shadow-sm"
+                    className="rounded-md bg-background/95 text-[11px] font-semibold text-[#D9561F] shadow-sm"
                   >
                     Head at Checkpoint {currentCp.seqNo}
                   </Badge>
                   <Badge
                     variant="secondary"
-                    className="bg-white/95 text-[11px] font-bold text-foreground shadow-sm"
+                    className="rounded-md bg-background/95 text-[11px] font-semibold text-foreground shadow-sm"
                   >
                     {(route.totalDistanceM / 1000).toFixed(1)} km loop
                   </Badge>
@@ -552,50 +552,48 @@ export function FestivalGuideView({
               </div>
 
               <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-border px-3.5 py-2.5">
-                <Badge
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => setAmenityFilter('all')}
-                    />
-                  }
-                  variant={amenityFilter === 'all' ? 'default' : 'secondary'}
-                  className="h-6 cursor-pointer px-3 text-xs font-semibold"
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={amenityFilter === 'all' ? 'default' : 'outline'}
+                  onClick={() => setAmenityFilter('all')}
+                  className="h-6 rounded-md px-2.5 text-xs font-medium"
                 >
                   All facilities
-                </Badge>
+                </Button>
                 {(Object.keys(AMENITY_META) as AmenityType[]).map((type) => {
                   const meta = AMENITY_META[type];
                   const { Icon } = meta;
                   const active = amenityFilter === type;
                   return (
-                    <Badge
+                    <Button
                       key={type}
-                      render={
-                        <button
-                          type="button"
-                          onClick={() => setAmenityFilter(type)}
-                        />
-                      }
-                      variant={active ? 'default' : 'secondary'}
-                      className="h-6 cursor-pointer gap-1.5 px-3 text-xs font-semibold"
+                      type="button"
+                      size="xs"
+                      variant={active ? 'default' : 'outline'}
+                      onClick={() => setAmenityFilter(type)}
+                      className="h-6 gap-1.5 rounded-md px-2.5 text-xs font-medium"
                       style={
                         active
-                          ? { backgroundColor: meta.colorHex, color: '#FFFFFF' }
+                          ? {
+                              backgroundColor: meta.colorHex,
+                              borderColor: meta.colorHex,
+                              color: '#FFFFFF',
+                            }
                           : undefined
                       }
                     >
                       <Icon className="h-3 w-3" />
                       <span>{meta.label}</span>
-                    </Badge>
+                    </Button>
                   );
                 })}
               </div>
 
               {selectedAmenity ? (
-                <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/50 px-4 py-2.5">
+                <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/40 px-4 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-foreground">
+                    <p className="truncate text-xs font-semibold text-foreground">
                       {selectedAmenity.name}
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">
@@ -604,7 +602,8 @@ export function FestivalGuideView({
                   </div>
                   <Button
                     size="xs"
-                    className="rounded-full px-3 text-xs font-bold"
+                    nativeButton={false}
+                    className="h-7 rounded-md px-3 text-xs font-medium"
                     render={
                       <a
                         href={buildGoogleMapsDirectionsUrl(
@@ -637,7 +636,7 @@ export function FestivalGuideView({
                             zoom: 15,
                           });
                         }}
-                        className="shrink-0 rounded-full px-3 text-[11px] font-semibold"
+                        className="h-6 shrink-0 rounded-md px-2.5 text-[11px] font-medium"
                       >
                         <Icon
                           className="h-3.5 w-3.5"
@@ -654,45 +653,45 @@ export function FestivalGuideView({
 
           {/* Right Column */}
           <div className="space-y-4 lg:col-span-5">
-            <Card className="rounded-3xl py-0 shadow-xs">
+            <Card className="rounded-xl py-0 shadow-xs">
               <CardContent className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <h2 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                     <Clock className="h-4 w-4 text-[#D9561F]" />
                     <span>When should I leave?</span>
                   </h2>
                   <Badge
                     variant="secondary"
-                    className={`text-[11px] font-bold ${etaSummary.badgeClass}`}
+                    className={`rounded-md text-[11px] font-semibold ${etaSummary.badgeClass}`}
                   >
                     {etaSummary.statusText}
                   </Badge>
                 </div>
 
-                <div className="mt-3 rounded-2xl bg-muted/50 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="mt-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Current Location
                   </p>
-                  <p className="text-sm font-extrabold text-foreground">
+                  <p className="text-sm font-semibold text-foreground">
                     CP {currentCp.seqNo}: {currentCp.name}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {currentCp.landmarkHint} · Crowd:{' '}
-                    <span className="font-bold uppercase text-[#B33A62]">
+                    <span className="font-semibold uppercase text-[#B33A62]">
                       {crowd}
                     </span>
                   </p>
                 </div>
 
                 <div className="mt-3 space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">
+                  <Label className="text-[11px] font-medium text-muted-foreground">
                     Your watching spot
                   </Label>
                   <Select
                     value={String(watchCpIndex)}
                     onValueChange={(v) => v && setWatchCpIndex(Number(v))}
                   >
-                    <SelectTrigger className="h-9 w-full rounded-xl bg-muted/50 text-xs font-bold">
+                    <SelectTrigger className="h-9 w-full rounded-lg text-xs font-medium">
                       <SelectValue>
                         {(() => {
                           const cp = route.checkpoints[watchCpIndex];
@@ -717,7 +716,7 @@ export function FestivalGuideView({
                   </Select>
                 </div>
 
-                <div className="mt-3 rounded-2xl bg-[#0F7A6C]/10 p-3 text-xs font-bold text-[#0B6156]">
+                <div className="mt-3 rounded-lg border border-[#0F7A6C]/20 bg-[#0F7A6C]/10 p-3 text-xs font-semibold text-[#0B6156]">
                   {etaSummary.etaText}
                 </div>
 
@@ -726,7 +725,7 @@ export function FestivalGuideView({
                 <button
                   type="button"
                   onClick={() => setVolunteerOpen((v) => !v)}
-                  className="flex w-full items-center justify-between text-xs font-bold text-[#D9561F]"
+                  className="flex w-full items-center justify-between text-xs font-semibold text-[#D9561F]"
                 >
                   <span className="flex items-center gap-1.5">
                     <Radio className="h-3.5 w-3.5" />
@@ -740,7 +739,7 @@ export function FestivalGuideView({
                 </button>
 
                 {volunteerOpen && (
-                  <div className="mt-2.5 space-y-2 rounded-2xl bg-muted/50 p-3">
+                  <div className="mt-2.5 space-y-2 rounded-lg border border-border/60 bg-muted/40 p-3">
                     <div className="flex flex-wrap gap-1.5">
                       <Button
                         type="button"
@@ -752,7 +751,7 @@ export function FestivalGuideView({
                           setHeartbeat('moving');
                           setLastPingMins(0);
                         }}
-                        className="rounded-full bg-[#D9561F] px-3 text-xs font-bold text-white hover:bg-[#c24a18]"
+                        className="h-7 rounded-md bg-[#D9561F] px-2.5 text-xs font-medium text-white hover:bg-[#c24a18]"
                       >
                         Next Checkpoint
                       </Button>
@@ -769,7 +768,7 @@ export function FestivalGuideView({
                           );
                           setLastPingMins(1);
                         }}
-                        className={`rounded-full px-3 text-xs font-semibold ${
+                        className={`h-7 rounded-md px-2.5 text-xs font-medium ${
                           heartbeat === 'aarti_pause'
                             ? 'bg-amber-500 text-white hover:bg-amber-600'
                             : ''
@@ -792,7 +791,7 @@ export function FestivalGuideView({
                           );
                           setLastPingMins((m) => (m >= 15 ? 2 : 18));
                         }}
-                        className="rounded-full px-3 text-xs font-semibold"
+                        className="h-7 rounded-md px-2.5 text-xs font-medium"
                       >
                         {heartbeat === 'stale_delay'
                           ? 'Clear Delay'
@@ -801,7 +800,7 @@ export function FestivalGuideView({
                     </div>
 
                     <div className="flex items-center gap-1.5 pt-1">
-                      <span className="text-[11px] font-semibold text-muted-foreground">
+                      <span className="text-[11px] font-medium text-muted-foreground">
                         Crowd:
                       </span>
                       {(['calm', 'busy', 'packed'] as const).map((level) => (
@@ -811,7 +810,7 @@ export function FestivalGuideView({
                           size="xs"
                           variant={crowd === level ? 'default' : 'outline'}
                           onClick={() => setCrowd(level)}
-                          className="rounded-full px-2.5 text-[11px] font-bold capitalize"
+                          className="h-6 rounded-md px-2.5 text-[11px] font-medium capitalize"
                         >
                           {level}
                         </Button>
@@ -823,10 +822,10 @@ export function FestivalGuideView({
             </Card>
 
             {/* Trilingual Story with Shadcn Tabs */}
-            <Card className="rounded-3xl py-0 shadow-xs">
+            <Card className="rounded-xl py-0 shadow-xs">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <h2 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                     <Languages className="h-4 w-4 text-[#0F7A6C]" />
                     <span>Festival Story</span>
                   </h2>
@@ -834,22 +833,22 @@ export function FestivalGuideView({
                     value={storyLang}
                     onValueChange={(v) => v && setStoryLang(v as StoryLang)}
                   >
-                    <TabsList className="h-7 rounded-full">
+                    <TabsList className="h-7 rounded-lg p-0.5">
                       <TabsTrigger
                         value="en"
-                        className="rounded-full px-2.5 text-[11px] font-bold"
+                        className="rounded-md px-2.5 text-[11px] font-medium"
                       >
                         EN
                       </TabsTrigger>
                       <TabsTrigger
                         value="mr"
-                        className="rounded-full px-2.5 text-[11px] font-bold"
+                        className="rounded-md px-2.5 text-[11px] font-medium"
                       >
                         मराठी
                       </TabsTrigger>
                       <TabsTrigger
                         value="hi"
-                        className="rounded-full px-2.5 text-[11px] font-bold"
+                        className="rounded-md px-2.5 text-[11px] font-medium"
                       >
                         हिन्दी
                       </TabsTrigger>
@@ -857,14 +856,14 @@ export function FestivalGuideView({
                   </Tabs>
                 </div>
 
-                <h3 className="mt-3 text-sm font-extrabold text-foreground">
+                <h3 className="mt-3 text-sm font-semibold text-foreground">
                   {currentStory.title}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   {currentStory.history}
                 </p>
-                <div className="mt-3 rounded-2xl bg-primary/6 p-3 text-xs leading-relaxed text-primary">
-                  <span className="inline-flex items-center gap-1 font-bold">
+                <div className="mt-3 rounded-lg border border-primary/15 bg-primary/5 p-3 text-xs leading-relaxed text-primary">
+                  <span className="inline-flex items-center gap-1 font-semibold">
                     <Sparkles className="h-3.5 w-3.5 text-[#D9561F]" />
                     Local tip:
                   </span>{' '}
@@ -878,7 +877,7 @@ export function FestivalGuideView({
 
       {/* Emergency 112 Shadcn Dialog */}
       <Dialog open={sosModalOpen} onOpenChange={setSosModalOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-700">
               <ShieldAlert className="h-5 w-5" />
@@ -890,7 +889,7 @@ export function FestivalGuideView({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="rounded-2xl bg-muted/50 p-3 text-xs">
+          <div className="rounded-lg border border-border/60 bg-muted/40 p-3 text-xs">
             <p className="font-bold text-foreground">
               <MapPin className="mr-1 inline h-3.5 w-3.5 text-[#0F7A6C]" />
               Nearest Exit:{' '}
