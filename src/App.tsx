@@ -1100,33 +1100,35 @@ export function App() {
                       : null
                   }
                   leftPaddingPx={12}
-                  topPaddingPx={180}
+                  topPaddingPx={selectedResult ? 24 : 180}
                   bottomPaddingPx={70}
                   flyToTarget={flyToTarget}
                   onSelectItem={handleSelectItem}
                   onHoverItem={setHoveredId}
                 />
 
-                <MapFiltersBar
-                  allSpots={allSpots}
-                  searchText={searchText}
-                  onSearchChange={setSearchText}
-                  onPickSpotFromSearch={handleJumpToPlaceById}
-                  timeLens={timeLens}
-                  onTimeLensChange={setTimeLens}
-                  selectedCategories={selectedCategories}
-                  onToggleCategory={handleToggleCategory}
-                  onClearCategories={() => setSelectedCategories([])}
-                  anchorId={anchorId}
-                  onSelectAnchor={handleSelectAnchor}
-                  onUseGps={handleUseGps}
-                  gpsStatus={gpsStatus}
-                  radiusKm={radiusKm}
-                  onRadiusChange={setRadiusKm}
-                  onOpenFestivalGuide={(festivalId) =>
-                    setFestivalGuide({ open: true, festivalId })
-                  }
-                />
+                {!selectedResult && (
+                  <MapFiltersBar
+                    allSpots={allSpots}
+                    searchText={searchText}
+                    onSearchChange={setSearchText}
+                    onPickSpotFromSearch={handleJumpToPlaceById}
+                    timeLens={timeLens}
+                    onTimeLensChange={setTimeLens}
+                    selectedCategories={selectedCategories}
+                    onToggleCategory={handleToggleCategory}
+                    onClearCategories={() => setSelectedCategories([])}
+                    anchorId={anchorId}
+                    onSelectAnchor={handleSelectAnchor}
+                    onUseGps={handleUseGps}
+                    gpsStatus={gpsStatus}
+                    radiusKm={radiusKm}
+                    onRadiusChange={setRadiusKm}
+                    onOpenFestivalGuide={(festivalId) =>
+                      setFestivalGuide({ open: true, festivalId })
+                    }
+                  />
+                )}
 
                 {selectedResult ? (
                   <PlaceDetailSheet

@@ -342,7 +342,7 @@ export function CommunityTab({
       </header>
 
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
-        <div className="mx-auto max-w-4xl space-y-4">
+        <div className="@container mx-auto max-w-4xl space-y-4">
           {/* Live Radius Notification Alert */}
           {triggeredAlerts.length > 0 ? (
             <Alert className="rounded-xl border-[#D9561F]/30 bg-gradient-to-r from-[#FFF5F0] to-card p-4 shadow-xs">
@@ -414,7 +414,7 @@ export function CommunityTab({
               <CardContent className="p-4 sm:p-5">
                 <form
                   onSubmit={handleSubmit}
-                  className="grid gap-4 sm:grid-cols-2"
+                  className="grid gap-4 @xl:grid-cols-2"
                 >
                   <div className="space-y-3">
                     <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -598,7 +598,7 @@ export function CommunityTab({
           )}
 
           {/* Small Mahaprasad & Community Cards Grid */}
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3.5 @lg:grid-cols-2 @3xl:grid-cols-3">
             {enriched.map(({ item, distanceM, insideRadius }) => {
               const radiusLabel =
                 item.notifyRadiusM >= 1000

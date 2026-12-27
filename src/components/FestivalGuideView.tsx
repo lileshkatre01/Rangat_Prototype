@@ -510,9 +510,10 @@ export function FestivalGuideView({
       </header>
 
       <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
-        <div className="mx-auto grid max-w-4xl gap-4 lg:grid-cols-12">
+        <div className="@container mx-auto max-w-4xl">
+          <div className="grid gap-4 @3xl:grid-cols-12">
           {/* Left Column */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-4 @3xl:col-span-7">
             <div className="relative h-36 overflow-hidden rounded-xl border border-border shadow-xs">
               <SmartImage
                 src={route.heroImageUrl}
@@ -652,7 +653,7 @@ export function FestivalGuideView({
           </div>
 
           {/* Right Column */}
-          <div className="space-y-4 lg:col-span-5">
+          <div className="space-y-4 @3xl:col-span-5">
             <Card className="rounded-xl py-0 shadow-xs">
               <CardContent className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -871,6 +872,7 @@ export function FestivalGuideView({
                 </div>
               </CardContent>
             </Card>
+          </div>
           </div>
         </div>
       </div>

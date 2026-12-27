@@ -61,7 +61,7 @@ export function PlaceDetailSheet({
   const wrapperClass =
     layout === 'panel'
       ? 'flex h-full flex-col overflow-y-auto bg-background'
-      : 'absolute inset-x-2.5 bottom-2.5 z-30 max-h-[62%] overflow-y-auto rounded-xl border border-border bg-card shadow-2xl sm:inset-x-3';
+      : 'absolute inset-x-2.5 bottom-2.5 z-30 flex max-h-[68%] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl sm:inset-x-3';
 
   return (
     <div className={wrapperClass}>
@@ -134,7 +134,13 @@ export function PlaceDetailSheet({
         </div>
       </div>
 
-      <div className="space-y-4 p-4">
+      <div
+        className={
+          layout === 'sheet'
+            ? 'flex-1 space-y-4 overflow-y-auto p-4'
+            : 'space-y-4 p-4'
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-foreground">{item.startsLabel}</span>
           <Badge
